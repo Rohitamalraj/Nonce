@@ -32,8 +32,10 @@ app.post("/redeem", async (req, res) => {
 
     if (!v.valid) {
       // Record every refused attempt onchain.
-      const reason = v.agentId > 0n && /agents/i.test(v.error ?? "") ? "SybilLimit"
-        : v.agentId > 0n ? "NoHumanProof" : "BadSignature";
+      const err = v.error ?? "";
+      const reason = /agents \(max/i.test(err) ? "SybilLimit"
+        : v.agentId > 0n || /not verified|proof/i.test(err) ? "NoHumanProof"
+        : "BadSignature";
       const tx = await reject(v.agentId, reason);
       return res.status(403).json({ status: "rejected", reason, detail: v.error, tx });
     }
