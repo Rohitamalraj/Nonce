@@ -124,4 +124,13 @@ contract NonceCampaignTest is Test {
         vm.expectRevert(NonceCampaign.NotClaimed.selector);
         c.markPaid(222, bytes32(0), 0);
     }
+
+    function test_agentRecordedRejection() public {
+        vm.expectEmit(true, false, false, true);
+        emit ClaimRejected(0, NonceCampaign.RejectReason.BadSignature);
+        vm.prank(op);
+        c.reject(0, NonceCampaign.RejectReason.BadSignature);
+        vm.expectRevert(NonceCampaign.NotOperator.selector);
+        c.reject(0, NonceCampaign.RejectReason.BadSignature);
+    }
 }

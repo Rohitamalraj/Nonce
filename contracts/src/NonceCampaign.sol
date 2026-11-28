@@ -24,7 +24,9 @@ contract NonceCampaign {
         BadCode,
         NoHumanProof,
         StaleProof,
-        AlreadyClaimed
+        AlreadyClaimed,
+        BadSignature, // set by the agent: request not signed by a registered Self agent
+        SybilLimit // set by the agent: human runs more agents than the verifier allows
     }
 
     ISelfAgentRegistry public immutable registry;
@@ -106,6 +108,12 @@ contract NonceCampaign {
         claimCount++;
         emit Claimed(humanId, agentId, recipient, rewardAmount);
         return true;
+    }
+
+    /// @notice Record a rejection the agent detected offchain (bad signature, sybil limit),
+    ///         so every refused attempt is visible onchain, not just contract-level ones.
+    function reject(uint256 agentId, RejectReason reason) external onlyOperator {
+        emit ClaimRejected(agentId, reason);
     }
 
     /// @notice Link the Textile FX fill that paid this human.
