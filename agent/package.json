@@ -13,6 +13,7 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@celo/attribution-tags": "^0.7.0",
     "@selfxyz/agent-sdk": "^0.3.1",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",

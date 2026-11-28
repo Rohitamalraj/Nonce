@@ -25,6 +25,7 @@ cd ../agent && npm i && npm start
 ## Status
 - [x] Claim contract, one claim per Self nullifier, onchain rejections (12 tests)
 - [x] Agent service: Self verification → onchain claim/reject
-- [ ] Textile FX payout (`agent/src/payout.ts`)
+- [x] Textile FX payout: keyless RFQ USD₮→cNGN, forward to recipient, ERC-8021 tagged (mock off-mainnet)
+- [x] Unpaid-claim retry
 - [ ] x402 payment · ERC-8004 registration · Altana session-key treasury + revoke
 - [ ] Sepolia deploy → mainnet run

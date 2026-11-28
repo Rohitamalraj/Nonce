@@ -42,9 +42,20 @@ app.post("/redeem", async (req, res) => {
 
     // Contract re-derives the human from the Self registry and enforces one claim per human.
     const pre = await check(code, v.agentId);
-    const tx = await claim(code, v.agentId, recipient as Address);
-    if (pre.reason !== "None") {
-      return res.status(403).json({ status: "rejected", reason: pre.reason, tx });
+
+    // Claimed earlier but the payout failed → retry the payout, no second claim.
+    let tx: string | undefined;
+    if (pre.reason === "AlreadyClaimed") {
+      const paid = (await publicClient.readContract({
+        address: config.campaign, abi, functionName: "payoutTx", args: [pre.humanId],
+      })) as string;
+      if (/^0x0+$/.test(paid)) tx = "retry-unpaid-claim";
+    }
+    if (!tx) {
+      tx = await claim(code, v.agentId, recipient as Address);
+      if (pre.reason !== "None") {
+        return res.status(403).json({ status: "rejected", reason: pre.reason, tx });
+      }
     }
 
     const reward = (await publicClient.readContract({
@@ -52,7 +63,9 @@ app.post("/redeem", async (req, res) => {
     })) as bigint;
     const fx = await payInCngn(recipient as Address, reward);
     const paidTx = await markPaid(pre.humanId, fx.tx, fx.cngn);
-    return res.json({ status: "paid", claimTx: tx, fxTx: fx.tx, cngn: fx.cngn.toString(), paidTx });
+    return res.json({
+      status: "paid", claimTx: tx, swapTx: fx.swapTx, payoutTx: fx.tx, cngn: fx.cngn.toString(), paidTx,
+    });
   } catch (e: any) {
     console.error(e);
     return res.status(500).json({ error: e.shortMessage ?? e.message });
