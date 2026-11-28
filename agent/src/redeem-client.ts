@@ -1,6 +1,5 @@
 // Customer side: a Self agent signs and sends a redeem request.
 // usage: AGENT_KEY=0x.. npx tsx src/redeem-client.ts NEW2000 0xRecipient [http://localhost:8787]
-import "dotenv/config";
 import { SelfAgent } from "@selfxyz/agent-sdk";
 import { NETWORK } from "./config.js";
 

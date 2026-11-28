@@ -16,7 +16,7 @@ Built for **Agents Open for Business** (Celo · Self Agent ID · Textile FX · A
 
 ## Run (Celo Sepolia rehearsal)
 ```bash
-cp .env.example .env            # fill keys; agent/ reads ../.env via dotenv → copy or symlink into agent/
+cp .env.example .env            # fill keys; agent/ reads the root .env
 cd contracts && forge test
 source ../.env && forge script script/Deploy.s.sol --rpc-url $RPC_URL --private-key $MERCHANT_KEY --broadcast
 cd ../agent && npm i && npm start
