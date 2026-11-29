@@ -6,6 +6,7 @@ import { check, publicClient } from "./campaign.js";
 import abi from "./NonceCampaign.abi.json" with { type: "json" };
 import { mountX402 } from "./x402.js";
 import { mountClaimFlow } from "./claim-flow.js";
+import { mountShoppingAgent } from "./shopping-agent.js";
 import { mountPromoApi } from "./promo-api.js";
 import { mountActivity } from "./activity.js";
 import { redeem, recordRejection, verifyAgent } from "./redemption.js";
@@ -17,6 +18,7 @@ const paid = mountX402(app);
 mountPromoApi(app);
 mountActivity(app);
 mountClaimFlow(app);
+mountShoppingAgent(app);
 app.use(express.static(fileURLToPath(new URL("../public/", import.meta.url))));
 
 app.get("/health", (_req, res) => res.json({ ok: true, network: NETWORK, campaign: config.campaign, x402: paid }));

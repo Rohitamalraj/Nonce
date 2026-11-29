@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import AgentChat from "./agent-chat";
 
 type Menu = { price: string; items: Record<string, string>; promo: string };
 type Job = {
@@ -36,6 +37,7 @@ export default function Shop() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [job, setJob] = useState<Job | null>(null);
+  const [mode, setMode] = useState<"chat" | "form">("chat");
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -98,6 +100,11 @@ export default function Shop() {
           </div>
 
           <div className="panel">
+            <div className="tabs">
+              <button className={mode === "chat" ? "on" : ""} onClick={() => setMode("chat")}>Chat with your agent</button>
+              <button className={mode === "form" ? "on" : ""} onClick={() => setMode("form")}>Quick order</button>
+            </div>
+            {mode === "chat" ? <AgentChat /> : <>
             {!job && (
               <>
                 <div className="promo-box"><span>First order cashback</span><code>NEW2000</code></div>
@@ -172,6 +179,7 @@ export default function Shop() {
                 <button className="btn" style={{ marginTop: 20 }} onClick={() => setJob(null)}>Place another order</button>
               </div>
             )}
+            </>}
           </div>
         </div>
       </section>
