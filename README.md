@@ -27,5 +27,6 @@ cd ../agent && npm i && npm start
 - [x] Agent service: Self verification → onchain claim/reject
 - [x] Textile FX payout: keyless RFQ USD₮→cNGN, forward to recipient, ERC-8021 tagged (mock off-mainnet)
 - [x] Unpaid-claim retry
-- [ ] x402 payment · ERC-8004 registration · Altana session-key treasury + revoke
+- [x] x402 paid human-check (Celo facilitator) · Altana session-key treasury + revoke (see docs/TESTNET.md)
+- [ ] ERC-8004: Self agent + Altana auto-registration on mainnet
 - [ ] Sepolia deploy → mainnet run
