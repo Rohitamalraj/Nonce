@@ -17,4 +17,6 @@ Explorer: https://celo-sepolia.blockscout.com
 | Altana session revoked (one tx) | revoked | 0xff12530e392eb7e1233b5efe785b4154a136f2b860bc0553d4b35585dbec6ffb |
 | Agent tries to pull after revoke | relay refuses: "Key hash … is unknown" | — |
 
+| Claim page: same human registers a 2nd agent | `ClaimRejected(SybilLimit)` | 0x46c42894ef5092b9afb3dac96fe3f1699ab8c834bdd7ba1d461c204ea153862b |
+
 Self agent: `GET https://agent-api.self.xyz/api/agent/info/11142220/104` → `isVerified: true`.
