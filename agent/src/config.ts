@@ -13,6 +13,11 @@ export const CHAIN_ID = Number(process.env.CHAIN_ID ?? 11142220);
 export const NETWORK = CHAIN_ID === 42220 ? "mainnet" : "testnet";
 export const RPC_URL = need("RPC_URL");
 
+// Mainnet spends real funds: refuse to start unless explicitly unlocked.
+if (CHAIN_ID === 42220 && process.env.ALLOW_MAINNET !== "yes") {
+  throw new Error("Mainnet is locked. Set ALLOW_MAINNET=yes in .env only when you mean to spend real funds.");
+}
+
 export const chain = defineChain({
   id: CHAIN_ID,
   name: CHAIN_ID === 42220 ? "Celo" : "Celo Sepolia",
