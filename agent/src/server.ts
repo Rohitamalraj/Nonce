@@ -7,6 +7,7 @@ import abi from "./NonceCampaign.abi.json" with { type: "json" };
 import { mountX402 } from "./x402.js";
 import { mountClaimFlow } from "./claim-flow.js";
 import { mountPromoApi } from "./promo-api.js";
+import { mountActivity } from "./activity.js";
 import { redeem, recordRejection, verifyAgent } from "./redemption.js";
 
 const app = express();
@@ -14,6 +15,7 @@ app.use(express.json({ verify: (req, _res, buf) => ((req as any).rawBody = buf) 
 
 const paid = mountX402(app);
 mountPromoApi(app);
+mountActivity(app);
 mountClaimFlow(app);
 app.use(express.static(fileURLToPath(new URL("../public/", import.meta.url))));
 
