@@ -52,7 +52,7 @@ contract NonceCampaignTest is Test {
 
     function _claim(uint256 agentId) internal returns (bool) {
         vm.prank(op);
-        return c.claim("NEW2000", agentId, amara);
+        return c.claim("NEW2000", agentId, amara, bytes32(0));
     }
 
     function test_realHumanPaidOnce() public {
@@ -88,7 +88,7 @@ contract NonceCampaignTest is Test {
 
     function test_badCodeRejected() public {
         vm.prank(op);
-        assertFalse(c.claim("WRONG", BOB_AGENT, amara));
+        assertFalse(c.claim("WRONG", BOB_AGENT, amara, bytes32(0)));
     }
 
     function test_budgetExhausted() public {
@@ -107,7 +107,7 @@ contract NonceCampaignTest is Test {
 
     function test_onlyOperator() public {
         vm.expectRevert(NonceCampaign.NotOperator.selector);
-        c.claim("NEW2000", BOB_AGENT, amara);
+        c.claim("NEW2000", BOB_AGENT, amara, bytes32(0));
     }
 
     function test_merchantClose() public {

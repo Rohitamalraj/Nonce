@@ -7,7 +7,9 @@
     "start": "tsx src/server.ts",
     "redeem": "tsx src/redeem-client.ts",
     "typecheck": "tsc --noEmit",
-    "altana": "tsx src/altana.ts"
+    "altana": "tsx src/altana.ts",
+    "shop": "tsx src/shop.ts",
+    "shopper": "tsx src/shopper.ts"
   },
   "keywords": [],
   "author": "",

@@ -1,4 +1,6 @@
-import { createPublicClient, createWalletClient, http, type Address, type Hash } from "viem";
+import { createPublicClient, createWalletClient, http, type Address, type Hash, type Hex } from "viem";
+
+export const ZERO32 = `0x${"0".repeat(64)}` as Hex;
 import { privateKeyToAccount } from "viem/accounts";
 import abi from "./NonceCampaign.abi.json" with { type: "json" };
 import { chain, config } from "./config.js";
@@ -14,7 +16,15 @@ export const publicClient = createPublicClient({ chain, transport: http() });
 const wallet = createWalletClient({ account, chain, transport: http() });
 const base = { address: config.campaign, abi } as const;
 
-async function send(functionName: string, args: unknown[]): Promise<Hash> {
+// Operator txs are serialised so concurrent redemptions never collide on the nonce.
+let queue: Promise<unknown> = Promise.resolve();
+function send(functionName: string, args: unknown[]): Promise<Hash> {
+  const run = queue.then(() => sendNow(functionName, args));
+  queue = run.catch(() => {});
+  return run;
+}
+
+async function sendNow(functionName: string, args: unknown[]): Promise<Hash> {
   const { request } = await publicClient.simulateContract({ ...base, account, functionName, args } as any);
   const hash = await wallet.writeContract(request as any);
   await publicClient.waitForTransactionReceipt({ hash });
@@ -30,8 +40,8 @@ export async function check(code: string, agentId: bigint) {
 }
 
 /** Records the claim or its rejection onchain. */
-export async function claim(code: string, agentId: bigint, recipient: Address) {
-  return send("claim", [code, agentId, recipient]);
+export async function claim(code: string, agentId: bigint, recipient: Address, orderRef: Hex = ZERO32) {
+  return send("claim", [code, agentId, recipient, orderRef]);
 }
 
 /** Records a rejection detected offchain (bad signature / sybil limit). */

@@ -43,7 +43,7 @@ contract NonceCampaign {
     mapping(uint256 humanId => bytes32) public payoutTx;
     uint256 public claimCount;
 
-    event Claimed(uint256 indexed humanId, uint256 indexed agentId, address indexed recipient, uint256 reward);
+    event Claimed(uint256 indexed humanId, uint256 indexed agentId, address indexed recipient, uint256 reward, bytes32 orderRef);
     event ClaimRejected(uint256 indexed agentId, RejectReason reason);
     event Paid(uint256 indexed humanId, bytes32 fxTxHash, uint256 cngnAmount);
     event OperatorChanged(address operator);
@@ -96,8 +96,13 @@ contract NonceCampaign {
     }
 
     /// @notice Record a claim for the human behind `agentId`, or record the rejection.
+    /// @param orderRef the purchase this promo was applied to (e.g. the x402 settlement tx hash).
     /// @return ok true if the claim was accepted and the reward should be paid.
-    function claim(string calldata code, uint256 agentId, address recipient) external onlyOperator returns (bool ok) {
+    function claim(string calldata code, uint256 agentId, address recipient, bytes32 orderRef)
+        external
+        onlyOperator
+        returns (bool ok)
+    {
         (RejectReason reason, uint256 humanId) = check(code, agentId);
         if (reason != RejectReason.None) {
             emit ClaimRejected(agentId, reason);
@@ -106,7 +111,7 @@ contract NonceCampaign {
         claimed[humanId] = true;
         budgetRemaining -= rewardAmount;
         claimCount++;
-        emit Claimed(humanId, agentId, recipient, rewardAmount);
+        emit Claimed(humanId, agentId, recipient, rewardAmount, orderRef);
         return true;
     }
 
