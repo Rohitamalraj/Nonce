@@ -8,3 +8,7 @@ contracts/cache/
 contracts/broadcast/*/31337/
 dist/
 .altana/
+
+# local agent tooling
+.claude/
+.agents/

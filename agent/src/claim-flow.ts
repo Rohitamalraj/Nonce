@@ -10,7 +10,7 @@ import type { Express } from "express";
 import { isAddress, type Hex } from "viem";
 import { requestRegistration } from "@selfxyz/agent-sdk";
 import { NETWORK } from "./config.js";
-import { orderAsAgent, followCashback } from "./agent-order.js";
+import { orderAsAgent, orderViaAltana, followCashback } from "./agent-order.js";
 
 type Job = {
   status: "scan" | "ordering" | "cashback" | "done" | "error";
@@ -41,7 +41,10 @@ export function mountClaimFlow(app: Express) {
           fs.mkdirSync(KEYS, { recursive: true });
           fs.writeFileSync(`${KEYS}${agentAddress}.key`, key, { mode: 0o600 });
           Object.assign(job, { status: "ordering", agentId });
-          const r = await orderAsAgent({ shop: SHOP, item, address, promo, agentKey: key, payerKey, cashbackTo: wallet });
+          // Pay from the Altana wallet (capped, revocable) when it is set up; otherwise the plain agent wallet.
+          const r = process.env.AGENT_PAYS_VIA_ALTANA === "on"
+            ? await orderViaAltana({ shop: SHOP, item, address, promo, agentKey: key, cashbackTo: wallet })
+            : await orderAsAgent({ shop: SHOP, item, address, promo, agentKey: key, payerKey, cashbackTo: wallet });
           Object.assign(job, { order: r.order, paymentTx: r.paymentTx });
           if (r.status !== 200) throw new Error(r.order?.error ?? `order failed (${r.status})`);
           if (!(r.order as any)?.promo?.applied) return Object.assign(job, { status: "done" });

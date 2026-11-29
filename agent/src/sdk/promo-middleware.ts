@@ -13,6 +13,8 @@ export type NoncePromoOptions = {
   nonceUrl: string;                 // e.g. https://api.nonce.xyz
   apiKey: string;                   // merchant key
   network?: "mainnet" | "testnet";
+  /** Agents one person may use (they still share one reward). Default 10 = Self's mainnet max. */
+  agentsPerHuman?: number;
   /** Called once the cashback redemption is queued (store it against your order). */
   onRedeem?: (req: Request, redemption: { id: string; orderRef: string }) => void;
 };
@@ -20,7 +22,8 @@ export type NoncePromoOptions = {
 const PAYMENT_HEADERS = ["payment-signature", "x-payment"];
 
 export function noncePromo(opts: NoncePromoOptions) {
-  const verifier = SelfAgentVerifier.create().network(opts.network ?? "mainnet").build();
+  // Accept every agent a person runs; Nonce's per-human claim limit is what they share.
+  const verifier = SelfAgentVerifier.create().network(opts.network ?? "mainnet").sybilLimit(opts.agentsPerHuman ?? 10).build();
   const call = async (path: string, body?: unknown) => {
     const r = await fetch(`${opts.nonceUrl}${path}`, {
       method: body ? "POST" : "GET",

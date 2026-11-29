@@ -6,6 +6,7 @@ import { getAddress, type Hex } from "viem";
 import { SelfAgent } from "@selfxyz/agent-sdk";
 import { NETWORK, RPC_URL } from "./config.js";
 import { X402_ASSET, X402_NETWORK } from "./x402.js";
+import { client as altanaClient, liveSession } from "./altana.js";
 
 export type OrderInput = {
   shop: string; item: string; address?: string; promo?: string;
@@ -13,6 +14,25 @@ export type OrderInput = {
   payerKey: Hex;             // wallet paying x402
   cashbackTo: string;        // where the human wants the cNGN
 };
+
+/**
+ * Hosted agent paying from the merchant-approved Altana wallet: the x402 payment is an ERC-1271
+ * signature from the session key, so the Altana spend cap / expiry / revoke apply to every order.
+ */
+export async function orderViaAltana(o: Omit<OrderInput, "payerKey">) {
+  const live = liveSession();
+  if (!live) throw new Error("Altana session missing or revoked: the agent can no longer pay");
+  const url = `${o.shop}/order`;
+  const body = JSON.stringify({ item: o.item, address: o.address ?? "Lagos" });
+  const headers: Record<string, string> = { "content-type": "application/json", "x-promo-recipient": o.cashbackTo };
+  if (o.promo) headers["x-promo-code"] = o.promo;
+  if (o.agentKey) Object.assign(headers, await new SelfAgent({ privateKey: o.agentKey, network: NETWORK }).signRequest("POST", url, body));
+  const res = await altanaClient.fetchWithX402({ session: live.session, url, init: { method: "POST", headers, body }, preferRail: "eip3009" } as any);
+  const order: any = await res.json().catch(() => null);
+  const pr = res.headers.get("payment-response");
+  const paymentTx: string | undefined = pr ? JSON.parse(Buffer.from(pr, "base64").toString()).transaction : undefined;
+  return { status: res.status, order, paymentTx, paidFrom: live.wallet };
+}
 
 export async function orderAsAgent(o: OrderInput) {
   const payer = privateKeyToAccount(o.payerKey);

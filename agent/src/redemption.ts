@@ -6,8 +6,10 @@ import { check, claim, reject, markPaid, publicClient, ZERO32, type Reason } fro
 import { payInCngn } from "./payout.js";
 import abi from "./NonceCampaign.abi.json" with { type: "json" };
 
-// Default sybil limit (1 agent per human) — do not ship sybilLimit(0).
-export const verifier = SelfAgentVerifier.create().network(NETWORK).build();
+// All of a person's agents are accepted (Self allows up to 10 per human on mainnet); the LIMIT is shared:
+// NonceCampaign keys claims on the human nullifier, so a second agent of the same person gets AlreadyClaimed.
+export const AGENTS_PER_HUMAN = Number(process.env.AGENTS_PER_HUMAN ?? 10);
+export const verifier = SelfAgentVerifier.create().network(NETWORK).sybilLimit(AGENTS_PER_HUMAN).build();
 
 export type VerifyInput = { signature: string; timestamp: string; method: string; url: string; body?: string };
 

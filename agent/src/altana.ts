@@ -10,6 +10,7 @@ import {
   serializeSession, deserializeSession,
 } from "@altananetwork/sdk";
 import { CHAIN_ID } from "./config.js";
+import { X402_ASSET } from "./x402.js";
 
 const STATE = fileURLToPath(new URL("../../.altana/state.json", import.meta.url));
 const MAINNET = CHAIN_ID === 42220;
@@ -59,6 +60,16 @@ function sessionSigner() {
   return signerFromPrivateKey(k);
 }
 
+/** Token the hosted shopping agent pays x402 with (same asset the shop prices in). */
+export const X402_TOKEN = X402_ASSET.address as Address;
+
+/** The live (non-revoked) session, for paying x402 from the Altana wallet. */
+export function liveSession() {
+  const st = load();
+  if (!st?.session || st.revokeTx) return undefined;
+  return { wallet: st.wallet, session: deserializeSession(st.session as any, sessionSigner()) };
+}
+
 /** Agent side: pull exactly `amount` of the budget token from the Altana wallet to `to`. */
 export async function pullFromTreasury(to: Address, amount: bigint): Promise<Hash> {
   const st = load();
@@ -98,12 +109,18 @@ async function main(cmd = "status") {
         // Allowlist: only `transfer` on the budget token.
         calls: [{ to: BUDGET_TOKEN, signature: "transfer(address,uint256)" }],
         // Cap: the whole campaign budget, once (period longer than the campaign).
-        spend: [{ token: BUDGET_TOKEN, limit: budget, period: days > 28 ? "year" : "month" }],
+        spend: [
+          { token: BUDGET_TOKEN, limit: budget, period: days > 28 ? "year" : "month" },
+          // Shopping-agent spend over x402, capped per day (skipped when it is the same token as the budget).
+          ...(X402_TOKEN.toLowerCase() === BUDGET_TOKEN.toLowerCase() ? [] : [{ token: X402_TOKEN, limit: BigInt(process.env.AGENT_DAILY_CAP ?? "2000000"), period: "day" }]),
+        ],
       },
       expiry,
       feeToken: NATIVE_TOKEN,
+      // Lets the session pay x402 (ERC-1271 signatures): token→Permit2 approval + signature checkers, same intent.
+      x402Tokens: [X402_TOKEN],
     } as any);
-    save({ ...st, session: serializeSession(g as any), grantTx: (g as any).transactionHash, expiry });
+    save({ ...st, session: serializeSession(g as any), grantTx: (g as any).transactionHash, expiry, revokeTx: undefined });
     console.log("Session granted:", (g as any).status, "tx", (g as any).transactionHash, "\nSet ALTANA=on in .env to route payouts through it.");
   } else if (cmd === "revoke") {
     const st = load();
