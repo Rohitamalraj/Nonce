@@ -57,7 +57,7 @@ async function api(path: string, body: unknown) {
   return json.data ?? json;
 }
 
-/** expiresAt may be unix seconds, unix ms or ISO — normalise to ms. */
+/** expiresAt may be unix seconds, unix ms or ISO; normalise to ms. */
 function toMs(v: unknown): number {
   const n = Number(v);
   if (Number.isFinite(n)) return n > 1e12 ? n : n * 1000;
@@ -78,27 +78,43 @@ export async function preview(sellAmount: bigint) {
   return api("/rfq/preview", { chainId: CHAIN_ID, sellToken: USDT, buyToken: CNGN, sellAmount: sellAmount.toString() });
 }
 
+// Exact naira reward (6 decimals), e.g. 2000000000 = NGN 2,000. Unset = sell exactly the USDT reward.
+const REWARD_CNGN = process.env.REWARD_CNGN ? BigInt(process.env.REWARD_CNGN) : undefined;
+
 /**
- * Pay `rewardUsdt` to `recipient` in cNGN: firm Textile RFQ (USDT->cNGN) taken by the treasury,
+ * Pay the reward to `recipient` in cNGN. With REWARD_CNGN set, the quote is exact-output (recipient gets
+ * exactly that many naira) and the USDT spent must stay within `rewardUsdt` (the onchain per-claim ceiling).
+ * Without it, exactly `rewardUsdt` is sold.
+ * Flow: firm Textile RFQ (USDT->cNGN) taken by the treasury,
  * then cNGN forwarded to the recipient (Textile RFQ has no recipient field). Both txs are ERC-8021 tagged.
  */
 export async function payInCngn(recipient: Address, rewardUsdt: bigint): Promise<{ tx: Hash; swapTx: Hash; cngn: bigint; treasuryTx?: Hash }> {
-  // Budget lives in the Altana wallet: the session key pulls exactly one reward (onchain cap/allowlist/expiry).
-  const treasuryTx = altanaEnabled() ? await pullFromTreasury(treasury.address, rewardUsdt) : undefined;
   if (MOCK) {
-    console.warn(`[mock payout] ${rewardUsdt} USDT -> cNGN to ${recipient}`);
+    // Budget lives in the Altana wallet: the session key pulls the reward (onchain cap/allowlist/expiry).
+    const treasuryTx = altanaEnabled() ? await pullFromTreasury(treasury.address, rewardUsdt) : undefined;
+    console.warn(`[mock payout] ${REWARD_CNGN ?? rewardUsdt} -> cNGN to ${recipient}`);
     const fake = keccak256(toHex(`mock:${recipient}:${Date.now()}`));
-    return { tx: fake, swapTx: fake, cngn: 0n, treasuryTx };
+    return { tx: fake, swapTx: fake, cngn: REWARD_CNGN ?? 0n, treasuryTx };
   }
 
+  const amount = REWARD_CNGN ? { buyAmount: REWARD_CNGN.toString() } : { sellAmount: rewardUsdt.toString() };
   const q = await api("/rfq/request", {
-    chainId: CHAIN_ID, sellToken: USDT, buyToken: CNGN,
-    sellAmount: rewardUsdt.toString(), taker: treasury.address, takerProof: await takerProof(),
+    chainId: CHAIN_ID, sellToken: USDT, buyToken: CNGN, ...amount,
+    taker: treasury.address, takerProof: await takerProof(),
   });
   if (q.status !== "quoted") throw new Error(`no quote: ${q.reason ?? q.status}`);
   const { quote, transactions } = q;
   const takerPays = BigInt(quote.takerPays);
   const reactor = quote.reactor as Address;
+  if (takerPays > rewardUsdt) {
+    api(`/rfq/${q.rfqId}/cancel`, { claimToken: q.claimToken }).catch(() => {});
+    throw new Error(`NGN reward costs ${takerPays} USDT units, above the per-claim ceiling ${rewardUsdt}; retry later`);
+  }
+
+  // Pull exactly what the swap costs from the Altana treasury (session key, onchain cap).
+  // Only the shortfall, so a retried payout never pulls twice.
+  const held = await publicClient.readContract({ address: USDT, abi: erc20Abi, functionName: "balanceOf", args: [treasury.address] });
+  const treasuryTx = altanaEnabled() && held < takerPays ? await pullFromTreasury(treasury.address, takerPays - held) : undefined;
 
   // Approve the reactor (USDT-style: reset to 0 first if a stale allowance exists).
   const allowance = await publicClient.readContract({
