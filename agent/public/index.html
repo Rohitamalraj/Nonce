@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nonce · Redeem</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #17171a; --muted: #6b6b73; --line: #e4e2db;
+    --accent: #1f7a4d; --accent-ink: #ffffff; --bad: #b3261e; --soft: #eef6f1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111113; --card: #1b1b1f; --ink: #f0efe9; --muted: #9a9aa3; --line: #2c2c32;
+            --accent: #3fb37a; --accent-ink: #0c1a12; --bad: #f2867e; --soft: #16261d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 440px; margin: 0 auto; padding: 32px 16px 48px; }
+  .brand { font-weight: 700; letter-spacing: -0.02em; font-size: 20px; }
+  .brand span { color: var(--accent); }
+  h1 { font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; margin: 20px 0 8px; }
+  p.lead { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+  input { width: 100%; font: inherit; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
+          background: var(--bg); color: var(--ink); margin-bottom: 16px; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button, .btn { display: block; width: 100%; text-align: center; font: inherit; font-weight: 600; padding: 13px;
+           border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-ink); cursor: pointer; text-decoration: none; }
+  button:disabled { opacity: .6; cursor: progress; }
+  .stats { display: flex; gap: 12px; margin: 0 0 20px; }
+  .stat { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .stat b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .stat small { color: var(--muted); font-size: 12px; }
+  .qr { display: block; width: 220px; height: 220px; margin: 8px auto 16px; border-radius: 12px; background: #fff; padding: 8px; }
+  .steps { color: var(--muted); font-size: 14px; padding-left: 18px; margin: 0 0 16px; }
+  .result { text-align: center; }
+  .result .big { font-size: 40px; font-weight: 700; letter-spacing: -0.02em; margin: 4px 0; }
+  .ok { color: var(--accent); } .bad { color: var(--bad); }
+  .pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--soft); color: var(--accent); }
+  .tx { font: 12px ui-monospace, Menlo, monospace; word-break: break-all; color: var(--muted); text-align: left; margin-top: 16px; }
+  .tx a { color: inherit; }
+  .err { color: var(--bad); font-size: 14px; margin: -6px 0 12px; min-height: 1em; }
+  .hidden { display: none; }
+  .spin { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%;
+          margin: 8px auto 12px; animation: s 0.9s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">nonce<span>.</span></div>
+  <h1>One code. One real person. Paid in naira.</h1>
+  <p class="lead">Prove you're a unique human with the Self app — no personal data shared — and get your reward in cNGN.</p>
+
+  <div class="stats">
+    <div class="stat"><b id="reward">₦2,000</b><small>reward</small></div>
+    <div class="stat"><b id="claims">–</b><small>people paid</small></div>
+    <div class="stat"><b id="left">–</b><small>claims left</small></div>
+  </div>
+
+  <section id="form" class="card">
+    <label for="code">Promo code</label>
+    <input id="code" value="NEW2000" autocomplete="off" autocapitalize="characters">
+    <label for="wallet">Your Celo wallet (MiniPay, Valora, MetaMask)</label>
+    <input id="wallet" placeholder="0x…" autocomplete="off" spellcheck="false">
+    <div class="err" id="err"></div>
+    <button id="go">Verify with Self & redeem</button>
+  </section>
+
+  <section id="scan" class="card hidden">
+    <span class="pill">Step 1 of 2</span>
+    <h2 style="margin:10px 0 4px;font-size:20px">Scan with the Self app</h2>
+    <ol class="steps">
+      <li>Open Self and scan this code (on your phone, tap the button).</li>
+      <li>Approve — Self proves you're a unique human with your passport, privately.</li>
+    </ol>
+    <img id="qr" class="qr" alt="Self verification QR code">
+    <a id="deeplink" class="btn" href="#">Open in Self app</a>
+  </section>
+
+  <section id="wait" class="card hidden result">
+    <div class="spin"></div>
+    <b id="waitText">Verifying you're a unique human…</b>
+    <p class="lead" style="margin:6px 0 0">Then converting USD₮ → cNGN on Textile FX.</p>
+  </section>
+
+  <section id="done" class="card hidden result"></section>
+
+  <footer>Rewards are limited to one per verified human, enforced onchain on Celo.</footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const show = (id) => ["form", "scan", "wait", "done"].forEach((s) => $(s).classList.toggle("hidden", s !== id));
+let explorer = "https://celoscan.io";
+
+async function loadStats() {
+  try {
+    const c = await (await fetch("/api/campaign")).json();
+    if (c.network !== "mainnet") explorer = "https://celo-sepolia.blockscout.com";
+    $("claims").textContent = c.claims;
+    $("left").textContent = Math.floor(Number(c.budgetRemaining) / Number(c.rewardCeiling));
+    if (c.rewardNgn) $("reward").textContent = "₦" + c.rewardNgn.toLocaleString();
+  } catch {}
+}
+
+const REASONS = {
+  AlreadyClaimed: "You've already claimed this reward — it's one per person, even across wallets.",
+  SybilLimit: "This passport already has a Self agent elsewhere, so we can't count you twice.",
+  NoHumanProof: "We couldn't confirm a verified human behind this request.",
+  BadSignature: "This request wasn't signed by a verified Self agent.",
+  BadCode: "That promo code isn't valid.",
+  BudgetExhausted: "This campaign has run out — every reward has been claimed.",
+  Expired: "This campaign has ended.", Inactive: "This campaign is closed.",
+  StaleProof: "Your Self proof has expired — refresh it in the Self app.",
+};
+
+function txLink(label, h) {
+  return h && h.startsWith("0x") && h.length === 66 ? `<div>${label}: <a href="${explorer}/tx/${h}" target="_blank" rel="noopener">${h.slice(0, 10)}…${h.slice(-6)}</a></div>` : "";
+}
+
+function render(r) {
+  const el = $("done");
+  if (r && r.status === "paid") {
+    const ngn = Number(r.cngn) / 1e6;
+    el.innerHTML = `<span class="pill">Paid</span><div class="big ok">₦${ngn ? ngn.toLocaleString() : "—"}</div>
+      <b>Sent to your wallet in cNGN.</b>
+      <div class="tx">${txLink("Claim", r.claimTx)}${txLink("Treasury", r.treasuryTx)}${txLink("FX swap", r.swapTx)}${txLink("Payout", r.payoutTx)}</div>`;
+  } else {
+    const why = (r && (REASONS[r.reason] || r.detail || r.error)) || "Something went wrong.";
+    el.innerHTML = `<span class="pill" style="color:var(--bad)">Not paid</span><div class="big bad">✕</div>
+      <b>${why}</b><div class="tx">${txLink("Rejection recorded onchain", r && r.tx)}</div>`;
+  }
+  show("done");
+  loadStats();
+}
+
+async function poll(id) {
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 3000));
+    const j = await (await fetch("/api/claim/" + id)).json();
+    if (j.status === "redeeming") { show("wait"); $("waitText").textContent = "Verified. Paying you…"; }
+    if (j.status === "done") return render(j.result);
+    if (j.status === "error") return render({ error: j.error });
+  }
+}
+
+$("go").onclick = async () => {
+  $("err").textContent = "";
+  const code = $("code").value.trim(), recipient = $("wallet").value.trim();
+  if (!/^0x[0-9a-fA-F]{40}$/.test(recipient)) { $("err").textContent = "Enter a valid 0x… wallet address."; return; }
+  $("go").disabled = true;
+  try {
+    const r = await fetch("/api/claim", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code, recipient }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    $("qr").src = j.scanUrl; $("deeplink").href = j.deepLink;
+    show("scan");
+    poll(j.id);
+  } catch (e) { $("err").textContent = e.message; }
+  finally { $("go").disabled = false; }
+};
+loadStats();
+</script>
+</body>
+</html>

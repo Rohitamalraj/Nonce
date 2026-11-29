@@ -7,6 +7,8 @@ import { payInCngn } from "./payout.js";
 import { publicClient } from "./campaign.js";
 import abi from "./NonceCampaign.abi.json" with { type: "json" };
 import { mountX402 } from "./x402.js";
+import { mountClaimFlow } from "./claim-flow.js";
+import { fileURLToPath } from "node:url";
 
 // Default sybil limit (1 agent per human) — do not ship sybilLimit(0).
 const verifier = SelfAgentVerifier.create().network(NETWORK).build();
@@ -15,6 +17,13 @@ const app = express();
 app.use(express.json({ verify: (req, _res, buf) => ((req as any).rawBody = buf) }));
 
 const paid = mountX402(app);
+mountClaimFlow(app);
+app.use(express.static(fileURLToPath(new URL("../public/", import.meta.url))));
+app.get("/api/campaign", async (_req, res) => {
+  const read = (functionName: string) => publicClient.readContract({ address: config.campaign, abi, functionName }) as Promise<bigint>;
+  const [budget, reward, claims] = await Promise.all([read("budgetRemaining"), read("rewardAmount"), read("claimCount")]);
+  res.json({ campaign: config.campaign, network: NETWORK, claims: claims.toString(), budgetRemaining: budget.toString(), rewardCeiling: reward.toString(), rewardNgn: process.env.REWARD_CNGN ? Number(process.env.REWARD_CNGN) / 1e6 : null });
+});
 
 /** Paid (x402): eligibility of the human behind a Self agent for this campaign. */
 app.get("/api/human-check/:agentId", async (req, res) => {

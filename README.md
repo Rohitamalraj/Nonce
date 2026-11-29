@@ -29,4 +29,5 @@ cd ../agent && npm i && npm start
 - [x] Unpaid-claim retry
 - [x] x402 paid human-check (Celo facilitator) · Altana session-key treasury + revoke (see docs/TESTNET.md)
 - [ ] ERC-8004: Self agent + Altana auto-registration on mainnet
-- [ ] Sepolia deploy → mainnet run
+- [x] Claim page (agent/public): Self QR → server-signed redeem → result with tx links
+- [ ] Mainnet run
