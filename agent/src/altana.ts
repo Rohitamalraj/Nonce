@@ -34,10 +34,23 @@ const save = (s: State) => {
 
 export const altanaEnabled = () => process.env.ALTANA === "on" && !!load()?.session && !load()?.revokeTx;
 
+// The Altana admin must be a FRESH key (EOA nonce 0): the relay's EIP-7702 upgrade
+// is signed at nonce 0, so never send a plain tx from it before `create`.
 function admin() {
-  const k = process.env.MERCHANT_KEY as Hex;
-  if (!k) throw new Error("MERCHANT_KEY (Altana admin) missing");
+  const k = process.env.ALTANA_ADMIN_KEY as Hex;
+  if (!k) throw new Error("ALTANA_ADMIN_KEY missing (run `npm run altana create`)");
   return signerFromPrivateKey(k);
+}
+
+function ensureKey(name: string): Hex {
+  if (process.env[name]) return process.env[name] as Hex;
+  const k = generatePrivateKey();
+  fs.appendFileSync(fileURLToPath(new URL("../../.env", import.meta.url)), `
+${name}=${k}
+`);
+  process.env[name] = k;
+  console.log(`Generated ${name}`, privateKeyToAccount(k).address, "(saved to .env)");
+  return k;
 }
 
 function sessionSigner() {
@@ -66,18 +79,14 @@ export async function pullFromTreasury(to: Address, amount: bigint): Promise<Has
 async function main(cmd = "status") {
   if (cmd === "create") {
     if (load()) throw new Error(`.altana/state.json exists (wallet ${load()!.wallet}); refusing to overwrite`);
+    ensureKey("ALTANA_ADMIN_KEY");
     const w = await client.createWallet({ signer: admin() } as any);
     save({ wallet: w.address });
     console.log("Altana wallet:", w.address, `\nFund it with the budget token (${BUDGET_TOKEN}) + a little CELO for relay fees, then run: npm run altana grant`);
   } else if (cmd === "grant") {
     const st = load();
     if (!st) throw new Error("run create first");
-    if (!process.env.ALTANA_SESSION_KEY) {
-      const k = generatePrivateKey();
-      fs.appendFileSync(fileURLToPath(new URL("../../.env", import.meta.url)), `\nALTANA_SESSION_KEY=${k}\n`);
-      process.env.ALTANA_SESSION_KEY = k;
-      console.log("Generated session key", privateKeyToAccount(k).address, "→ saved to .env");
-    }
+    ensureKey("ALTANA_SESSION_KEY");
     const budget = BigInt(process.env.BUDGET_USDT ?? "5200000");
     const days = Number(process.env.DURATION_SECONDS ?? 864000) / 86400;
     const expiry = Math.floor(Date.now() / 1000) + Number(process.env.DURATION_SECONDS ?? 864000);
