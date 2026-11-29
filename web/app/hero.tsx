@@ -3,14 +3,17 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { N_PATH } from "./logo";
 
-// Orbit: shopping agents circling the Nonce mark. Generic glyphs, not third-party brands.
-const AGENTS: { label: string; tone: "ink" | "yellow" | "white"; glyph: React.ReactNode }[] = [
-  { label: "Dinner agent", tone: "ink", glyph: <path d="M9 4v8a3 3 0 0 0 6 0V4M12 15v6M19 4c-2 2-2 6 0 8v9" /> },
-  { label: "Travel agent", tone: "yellow", glyph: <path d="M3 13l18-7-7 18-2.5-7.5z" /> },
-  { label: "Grocery agent", tone: "white", glyph: <path d="M3 4h3l2.5 11h10L21 8H7M10 20h.01M18 20h.01" /> },
-  { label: "Ride agent", tone: "ink", glyph: <path d="M5 16h14l-2-6H7zM7 16v3M17 16v3M8 13h.01M16 13h.01" /> },
-  { label: "Ticket agent", tone: "white", glyph: <path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM13 7v10" /> },
-  { label: "Farmer bot", tone: "yellow", glyph: <path d="M7 9h10v9H7zM12 5v4M9.5 13h.01M14.5 13h.01M10 16h4" /> },
+// Orbit: the money people get paid in. Real token logos (Trust Wallet assets) where they exist;
+// local-currency coins drawn in-house where no official logo is published.
+const TW = "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/celo";
+type Coin = { label: string; tone: "ink" | "yellow" | "white"; img?: string; sym?: string };
+const AGENTS: Coin[] = [
+  { label: "Paid in cNGN", tone: "yellow", sym: "₦" },
+  { label: "Funded in USD₮", tone: "white", img: `${TW}/assets/0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e/logo.png` },
+  { label: "Settled on Celo", tone: "white", img: `${TW}/info/logo.png` },
+  { label: "Next: IDRX", tone: "ink", sym: "Rp" },
+  { label: "Accepts USDC", tone: "white", img: `${TW}/assets/0xcebA9300f2b948710d2653dD7B07f33A8B32118C/logo.png` },
+  { label: "Next: wBRL", tone: "ink", sym: "R$" },
 ];
 
 const TOASTS = [
@@ -92,7 +95,9 @@ export default function Hero() {
                 <div key={a.label} className={`otile ${a.tone} ${isTop ? "top" : ""}`}
                   style={{ transform: `rotate(${angle}deg) translate(var(--r)) rotate(${-angle}deg)` }}>
                   {isTop && <span className="ochip">{a.label} <b>✓</b></span>}
-                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{a.glyph}</svg>
+                  {a.img
+                    ? <img className="coin-img" src={a.img} alt="" width={38} height={38} />
+                    : <span className="coin-sym">{a.sym}</span>}
                 </div>
               );
             })}

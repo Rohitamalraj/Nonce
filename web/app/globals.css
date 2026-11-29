@@ -231,6 +231,9 @@ pre.code .c { color: #8a8a8a; }
 .orbit { position: absolute; inset: 0; display: grid; place-items: center; }
 .otile { position: absolute; width: 62px; height: 62px; display: grid; place-items: center; border: 1px solid var(--ink); border-radius: 16px;
   transition: transform 1.1s cubic-bezier(.65,0,.35,1), opacity .5s; box-shadow: 0 6px 0 -1px var(--ink); }
+.coin-img { width: 38px; height: 38px; border-radius: 50%; display: block; }
+.coin-sym { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font: 700 16px/1 var(--sans); letter-spacing: -0.03em;
+  border: 2px solid currentColor; }
 .otile.ink { background: var(--ink); color: var(--white); }
 .otile.yellow { background: var(--yellow); color: var(--ink); }
 .otile.white { background: var(--white); color: var(--ink); }
