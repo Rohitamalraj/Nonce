@@ -32,3 +32,14 @@ Self agent: `GET https://agent-api.self.xyz/api/agent/info/11142220/104` → `is
 | → ₦2,000 cNGN (mock FX on testnet) → `markPaid` | paid | 0xf668da2c84acf759fb3827eb148dae293557d5165018abeecf2605cecb914083 |
 | **Same human, second agent #105** orders suya; order served, x402 settled | settled | 0xd05e3742d38646c48cec12130e5a81c1e0de9fce8b5662b299861770a2df669d |
 | → cashback refused: two agents share one limit | `ClaimRejected(AlreadyClaimed)` | see /api/activity |
+
+## Textile FX, real swap on BNB Smart Chain testnet (97)
+
+Textile has no Celo testnet, so the real RFQ path (`agent/src/bsc-fx.ts`, same flow as `payout.ts`) was run on BSC testnet.
+Exact-output quote for ₦400 cNGN (testnet maker depth was about ₦405), cost 0.2773 USDT. All txs carry the ERC-8021 tag.
+
+| Step | Tx |
+|---|---|
+| Approve USDT to reactor | https://testnet.bscscan.com/tx/0x3cdb45cc4ebb0d58ed2c059b8ac63aedbba841e70cc6677934067ee6354188a5 |
+| Swap (RFQ rfq_Sx8ExSdsXLHmIX04) | https://testnet.bscscan.com/tx/0x754314ea3e5c88116e5ba3ba164040db9b62e0e7ee8759f3c6143ab47601b992 |
+| Forward ₦400 cNGN to customer | https://testnet.bscscan.com/tx/0x2ed55caef9227b85901dbf5875f83e655b8f2a3181d6d9bcc526ab6683f98b9b |
