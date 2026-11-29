@@ -12,3 +12,4 @@ dist/
 # local agent tooling
 .claude/
 .agents/
+agent.log

@@ -7,7 +7,7 @@ import { isAddress } from "viem";
 import { startOrder, getJob, SHOP_URL } from "./claim-flow.js";
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-const MODEL = process.env.GROQ_MODEL ?? "llama-3.3-70b-versatile";
+const MODEL = process.env.GROQ_MODEL ?? "openai/gpt-oss-120b";
 const MAX_ORDER_USDT = Number(process.env.AGENT_MAX_ORDER_USDT ?? "1"); // spend rule per order
 const MAX_STEPS = 6;
 
@@ -49,7 +49,8 @@ const tools = [
 type Msg = { role: "system" | "user" | "assistant" | "tool"; content: string | null; tool_calls?: any[]; tool_call_id?: string; name?: string };
 
 async function menu() {
-  return (await fetch(`${SHOP_URL}/menu`)).json() as Promise<{ price: string; items: Record<string, string>; promo: string }>;
+  const m = await (await fetch(`${SHOP_URL}/menu`)).json() as { price: string; items: Record<string, string>; promo: string };
+  return { ...m, promo: m.promo.split(":")[0].trim() }; // shop sends "CODE: description"
 }
 
 async function runTool(name: string, args: any, ctx: { wallet?: string; order?: any }) {
@@ -70,10 +71,10 @@ async function runTool(name: string, args: any, ctx: { wallet?: string; order?: 
       if (price > MAX_ORDER_USDT) return { error: `Costs ${price} USD₮, above the spend limit of ${MAX_ORDER_USDT}.` };
       const wallet = isAddress(args.wallet ?? "") ? args.wallet : ctx.wallet;
       if (!wallet || !isAddress(wallet)) return { error: "Need the person's Celo wallet address (0x...)." };
-      if (args.promo && args.promo !== m.promo) return { error: `Promo '${args.promo}' is not valid. Use list_promos.` };
-      const { id, job } = await startOrder({ item: args.item, wallet, promo: args.promo ?? m.promo });
+      if (args.promo && args.promo.trim().toUpperCase() !== m.promo.toUpperCase()) return { error: `Promo '${args.promo}' is not valid. Use list_promos.` };
+      const { id, job } = await startOrder({ item: args.item, wallet, promo: m.promo });
       ctx.order = { id, scanUrl: job.scanUrl, deepLink: job.deepLink };
-      return { orderId: id, status: "waiting_for_self_scan", item: m.items[args.item], price, promo: args.promo ?? m.promo };
+      return { orderId: id, status: "waiting_for_self_scan", item: m.items[args.item], price, promo: m.promo };
     }
     case "check_order": {
       const j = getJob(String(args.orderId));
