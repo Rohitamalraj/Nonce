@@ -2,6 +2,7 @@ import { createPublicClient, createWalletClient, http, type Address, type Hash, 
 
 export const ZERO32 = `0x${"0".repeat(64)}` as Hex;
 import { privateKeyToAccount } from "viem/accounts";
+import { withAttribution } from "@celo/attribution-tags";
 import abi from "./NonceCampaign.abi.json" with { type: "json" };
 import { chain, config } from "./config.js";
 
@@ -13,7 +14,9 @@ export type Reason = (typeof REASONS)[number];
 
 const account = privateKeyToAccount(config.operatorKey);
 export const publicClient = createPublicClient({ chain, transport: http() });
-const wallet = createWalletClient({ account, chain, transport: http() });
+// Every operator tx carries the ERC-8021 attribution tag (hackathon tag first). Untagged mainnet txs are never credited.
+export const ATTRIBUTION = (process.env.ATTRIBUTION_CODES ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+const wallet: any = (createWalletClient({ account, chain, transport: http() }) as any).extend(withAttribution(ATTRIBUTION));
 const base = { address: config.campaign, abi } as const;
 
 // Operator txs are serialised so concurrent redemptions never collide on the nonce.
