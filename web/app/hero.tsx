@@ -10,9 +10,9 @@ const AGENTS: Coin[] = [
   { label: "Paid in cNGN", tone: "white", img: "/tokens/cngn.png", square: true },
   { label: "Funded in USD₮", tone: "white", img: "/tokens/usdt.png" },
   { label: "Settled on Celo", tone: "white", img: "/tokens/celo.png" },
-  { label: "Next: IDRX", tone: "ink", sym: "Rp" },
+  { label: "Next: wARS", tone: "white", img: "/tokens/wars.svg" },
   { label: "Accepts USDC", tone: "white", img: "/tokens/usdc.png" },
-  { label: "Next: wBRL", tone: "ink", sym: "R$" },
+  { label: "Next: wBRL", tone: "white", img: "/tokens/wbrl.svg" },
 ];
 
 const TOASTS = [
