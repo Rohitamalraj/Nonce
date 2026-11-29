@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Newsreader } from "next/font/google";
 import Link from "next/link";
+import { Wordmark } from "./logo";
 import "./globals.css";
 
 const serif = Newsreader({ subsets: ["latin"], weight: ["300", "400"], style: ["normal", "italic"], variable: "--font-serif" });
@@ -15,24 +16,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <body>
-        <div className="announce">
-          <span className="dot" /> Agents buy. Humans get rewarded, once. Live on Celo.
-        </div>
         <header className="nav">
-          <Link href="/" className="wordmark">nonce<span /></Link>
+          <Link href="/" aria-label="Nonce home"><Wordmark /></Link>
           <nav>
             <Link href="/#how">How it works</Link>
-            <Link href="/#merchants">For merchants</Link>
+            <Link href="/#merchants">Merchants</Link>
             <Link href="/shop">Demo shop</Link>
             <Link href="/dashboard">Dashboard</Link>
           </nav>
-          <Link href="/shop" className="pill">Try it</Link>
+          <div className="nav-right">
+            <Link href="/dashboard" className="ghost">Sign in</Link>
+            <Link href="/shop" className="btn primary">Try the demo</Link>
+          </div>
         </header>
         {children}
         <footer className="footer">
           <div className="wrap footer-grid">
             <div>
-              <div className="wordmark">nonce<span /></div>
+              <Wordmark />
               <p className="muted">One code. One real person. Paid in local money.</p>
             </div>
             <div className="footer-links">

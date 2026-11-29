@@ -1,5 +1,7 @@
 import Link from "next/link";
 import LiveStats from "./live-stats";
+import Hero from "./hero";
+import FeedStrip from "./feed-strip";
 
 const Pix = ({ on }: { on: string }) => (
   <div className="pix" aria-hidden>
@@ -19,27 +21,8 @@ const blocks = [
 export default function Home() {
   return (
     <main>
-      {/* Hero */}
-      <section style={{ paddingTop: 64 }}>
-        <div className="wrap">
-          <div className="strip" aria-hidden>
-            <div className="ticket"><span className="t-top">First order</span><span className="t-big">₦2,000<br /><em>back</em></span><span className="t-foot">NEW2000</span></div>
-            <div className="ticket"><span className="t-top">Verified</span><span className="t-big"><em>One</em> human</span><span className="t-foot">self · zk</span></div>
-            <div className="ticket"><span className="t-top">Farmer #48</span><span className="t-big">Re&shy;jected</span><span className="t-foot">onchain</span></div>
-            <div className="ticket"><span className="t-top">Paid in</span><span className="t-big">cNGN</span><span className="t-foot">textile fx</span></div>
-            <div className="ticket"><span className="t-top">Agent pays</span><span className="t-big">x402</span><span className="t-foot">0.10 usd₮</span></div>
-          </div>
-          <h1 className="display">Promo codes for the agent economy. <em>One</em> reward per real person.</h1>
-          <p className="lead">
-            When agents shop for people, one person can run a hundred agents. Nonce makes every promo and cashback count once per
-            verified human, and pays it in money they can spend.
-          </p>
-          <div className="actions">
-            <Link href="/shop" className="btn primary">Try the demo shop</Link>
-            <Link href="/dashboard" className="link-arrow">See live rejections →</Link>
-          </div>
-        </div>
-      </section>
+      <Hero />
+      <FeedStrip />
 
       {/* Building blocks wall */}
       <section className="sec-paper">
