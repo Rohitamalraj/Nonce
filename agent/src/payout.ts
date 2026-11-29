@@ -6,6 +6,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import { toDataSuffix } from "@celo/attribution-tags";
 import { chain, CHAIN_ID } from "./config.js";
 import { publicClient } from "./campaign.js";
+import { altanaEnabled, pullFromTreasury } from "./altana.js";
 
 const API = "https://api.textilecredit.com/v2";
 const USDT = (process.env.USDT ?? "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e") as Address;
@@ -81,11 +82,13 @@ export async function preview(sellAmount: bigint) {
  * Pay `rewardUsdt` to `recipient` in cNGN: firm Textile RFQ (USDT->cNGN) taken by the treasury,
  * then cNGN forwarded to the recipient (Textile RFQ has no recipient field). Both txs are ERC-8021 tagged.
  */
-export async function payInCngn(recipient: Address, rewardUsdt: bigint): Promise<{ tx: Hash; swapTx: Hash; cngn: bigint }> {
+export async function payInCngn(recipient: Address, rewardUsdt: bigint): Promise<{ tx: Hash; swapTx: Hash; cngn: bigint; treasuryTx?: Hash }> {
+  // Budget lives in the Altana wallet: the session key pulls exactly one reward (onchain cap/allowlist/expiry).
+  const treasuryTx = altanaEnabled() ? await pullFromTreasury(treasury.address, rewardUsdt) : undefined;
   if (MOCK) {
     console.warn(`[mock payout] ${rewardUsdt} USDT -> cNGN to ${recipient}`);
     const fake = keccak256(toHex(`mock:${recipient}:${Date.now()}`));
-    return { tx: fake, swapTx: fake, cngn: 0n };
+    return { tx: fake, swapTx: fake, cngn: 0n, treasuryTx };
   }
 
   const q = await api("/rfq/request", {
@@ -122,5 +125,5 @@ export async function payInCngn(recipient: Address, rewardUsdt: bigint): Promise
     to: CNGN, value: "0",
     data: encodeFunctionData({ abi: erc20Abi, functionName: "transfer", args: [recipient, cngn] }),
   });
-  return { tx, swapTx, cngn };
+  return { tx, swapTx, cngn, treasuryTx };
 }

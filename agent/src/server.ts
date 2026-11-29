@@ -6,6 +6,7 @@ import { check, claim, reject, markPaid } from "./campaign.js";
 import { payInCngn } from "./payout.js";
 import { publicClient } from "./campaign.js";
 import abi from "./NonceCampaign.abi.json" with { type: "json" };
+import { mountX402 } from "./x402.js";
 
 // Default sybil limit (1 agent per human) — do not ship sybilLimit(0).
 const verifier = SelfAgentVerifier.create().network(NETWORK).build();
@@ -13,7 +14,19 @@ const verifier = SelfAgentVerifier.create().network(NETWORK).build();
 const app = express();
 app.use(express.json({ verify: (req, _res, buf) => ((req as any).rawBody = buf) }));
 
-app.get("/health", (_req, res) => res.json({ ok: true, network: NETWORK, campaign: config.campaign }));
+const paid = mountX402(app);
+
+/** Paid (x402): eligibility of the human behind a Self agent for this campaign. */
+app.get("/api/human-check/:agentId", async (req, res) => {
+  try {
+    const r = await check(process.env.PROMO_CODE ?? "", BigInt(req.params.agentId));
+    res.json({ agentId: req.params.agentId, eligible: r.reason === "None", reason: r.reason });
+  } catch (e: any) {
+    res.status(400).json({ error: e.shortMessage ?? e.message });
+  }
+});
+
+app.get("/health", (_req, res) => res.json({ ok: true, network: NETWORK, campaign: config.campaign, x402: paid }));
 
 /** POST /redeem  body: { code, recipient }  — must be signed by a Self agent. */
 app.post("/redeem", async (req, res) => {
@@ -64,7 +77,7 @@ app.post("/redeem", async (req, res) => {
     const fx = await payInCngn(recipient as Address, reward);
     const paidTx = await markPaid(pre.humanId, fx.tx, fx.cngn);
     return res.json({
-      status: "paid", claimTx: tx, swapTx: fx.swapTx, payoutTx: fx.tx, cngn: fx.cngn.toString(), paidTx,
+      status: "paid", claimTx: tx, treasuryTx: fx.treasuryTx, swapTx: fx.swapTx, payoutTx: fx.tx, cngn: fx.cngn.toString(), paidTx,
     });
   } catch (e: any) {
     console.error(e);
