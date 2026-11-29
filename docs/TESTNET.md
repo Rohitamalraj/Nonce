@@ -20,3 +20,15 @@ Explorer: https://celo-sepolia.blockscout.com
 | Claim page: same human registers a 2nd agent | `ClaimRejected(SybilLimit)` | 0x46c42894ef5092b9afb3dac96fe3f1699ab8c834bdd7ba1d461c204ea153862b |
 
 Self agent: `GET https://agent-api.self.xyz/api/agent/info/11142220/104` → `isVerified: true`.
+
+## Purchase-linked promo, hosted agent paying from Altana (campaign v3 `0xE17C1fD4F6B907707298Ea709742dfFcD0C3e67D`)
+
+| Step | Result | Tx |
+|---|---|---|
+| Altana session re-granted (cap, transfer-only allowlist, expiry, x402 approvals) | granted | 0xba8f6cd159b2a46b229f585564d01831896c68db0238e43ed1dd2568fbde50b2 |
+| Agent #104 orders jollof; x402 paid **from the Altana wallet** (0.10 USDC → QuickChop) | settled | 0xeed38687daf77912ae2cd60c36931decda7102b3bd48d25e634f1e5310102ebb |
+| → `Claimed` (human nullifier read onchain from the Self registry) | claimed | 0xfc39506162e63c5abaaa60767c80a30c31fcc7b8c4c27ab1818005a86cb98b73 |
+| → Altana session pulls the reward from the merchant budget | pulled | 0x69d92ae33bc12567dcfb8240db62ad445be206e7805c4934a7e454910c9eb4c8 |
+| → ₦2,000 cNGN (mock FX on testnet) → `markPaid` | paid | 0xf668da2c84acf759fb3827eb148dae293557d5165018abeecf2605cecb914083 |
+| **Same human, second agent #105** orders suya; order served, x402 settled | settled | 0xd05e3742d38646c48cec12130e5a81c1e0de9fce8b5662b299861770a2df669d |
+| → cashback refused: two agents share one limit | `ClaimRejected(AlreadyClaimed)` | see /api/activity |
