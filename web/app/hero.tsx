@@ -5,9 +5,9 @@ import { N_PATH } from "./logo";
 
 // Orbit: the money people get paid in. Real token logos (from Trust Wallet assets, served locally from /public/tokens) where they exist;
 // local-currency coins drawn in-house where no official logo is published.
-type Coin = { label: string; tone: "ink" | "yellow" | "white"; img?: string; sym?: string };
+type Coin = { label: string; tone: "ink" | "yellow" | "white"; img?: string; sym?: string; square?: boolean };
 const AGENTS: Coin[] = [
-  { label: "Paid in cNGN", tone: "yellow", sym: "₦" },
+  { label: "Paid in cNGN", tone: "white", img: "/tokens/cngn.png", square: true },
   { label: "Funded in USD₮", tone: "white", img: "/tokens/usdt.png" },
   { label: "Settled on Celo", tone: "white", img: "/tokens/celo.png" },
   { label: "Next: IDRX", tone: "ink", sym: "Rp" },
@@ -95,7 +95,7 @@ export default function Hero() {
                   style={{ transform: `rotate(${angle}deg) translate(var(--r)) rotate(${-angle}deg)` }}>
                   {isTop && <span className="ochip">{a.label} <b>✓</b></span>}
                   {a.img
-                    ? <img className="coin-img" src={a.img} alt="" width={38} height={38} />
+                    ? <img className={`coin-img ${a.square ? "square" : ""}`} src={a.img} alt="" width={38} height={38} />
                     : <span className="coin-sym">{a.sym}</span>}
                 </div>
               );
