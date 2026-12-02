@@ -18,7 +18,7 @@ import { eligibility } from "./redemption.js";
 
 const SCOUT = process.env.SCOUT_URL ?? "http://localhost:8789";
 const DIR = fileURLToPath(new URL("../../.self/", import.meta.url));
-const STORE = `${DIR}scout-sessions.json`;
+const STORE = `${DIR}scout-sessions.${NETWORK}.json`;
 const PROMO = process.env.PROMO_CODE ?? "WELCOME3";
 
 type Session = { id: string; wallet: string; currency: string; status: "scan" | "ready" | "error"; agentId?: string; agentAddress?: string; scanUrl?: string; deepLink?: string; error?: string; createdAt: number };

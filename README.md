@@ -82,7 +82,7 @@ Mainnet: set `CHAIN_ID=42220`, `RPC_URL=https://forno.celo.org`, the mainnet Sel
 
 | Item | Value |
 |---|---|
-| NonceCampaign | [`0xe7a57b1fcc7bdcb0543b0e94ab788cf6ef610f1b`](https://celoscan.io/address/0xe7a57b1fcc7bdcb0543b0e94ab788cf6ef610f1b) (deploy tx [0x1787…91cf](https://celoscan.io/tx/0x178727e5c8adb7699522c97ea4c9fba34eba7829f6d50c9710488ff408eb91cf), tagged) |
+| NonceCampaign | [`0x7e86609cfa5d95faa7220e41303310eb0a1702db`](https://celoscan.io/address/0x7e86609cfa5d95faa7220e41303310eb0a1702db) (deploy tx [0xe789…e527](https://celoscan.io/tx/0xe789f6db59c0f5dd3095f92cd9ba334dabcd5196195f13e9bdc4194423b7e527), tagged). WELCOME3: first 3 queries refunded; every 7th: $1 in local currency |
 | Agent wallet (operator) | `0x61cdaCdF6fBd45d41B4A8A80652bd5ce23b5506B` |
 | Self Agent ID (agentId) | _tbd_ |
 | ERC-8004 agent ID | **10217**, owned by the operator (register tx [0x9ba6…4561](https://celoscan.io/tx/0x9ba69cb934fb0cbbbae242db4ce35607ec49f212e08941f8fb681c9505f04561), tagged) |
