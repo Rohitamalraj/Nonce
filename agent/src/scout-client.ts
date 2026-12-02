@@ -10,7 +10,7 @@ import { SelfAgent } from "@selfxyz/agent-sdk";
 export type ScoutOptions = {
   scout: string;                      // e.g. https://scout.nonce.app
   network: "mainnet" | "testnet";
-  payerKey: Hex;                      // wallet that pays x402 (USD₮ on mainnet)
+  payerKey: Hex;                      // wallet that pays x402 (USDC or USD₮; can be the Self agent key itself)
   agentKey?: string;                  // Self Agent ID key; omit = unverified agent (pays, earns no rewards)
   promo?: string;                     // e.g. WELCOME3
   currency?: string;                  // reward currency: cNGN | wBRL | wARS | wMXN | wCOP
@@ -19,8 +19,8 @@ export type ScoutOptions = {
 };
 
 const ASSET = {
-  mainnet: { network: "eip155:42220", asset: "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e", rpc: "https://forno.celo.org" },
-  testnet: { network: "eip155:11142220", asset: "0x01C5C0122039549AD1493B8220cABEdD739BC44E", rpc: "https://forno.celo-sepolia.celo-testnet.org" },
+  mainnet: { network: "eip155:42220", asset: "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e", usdc: "0xcebA9300f2b948710d2653dD7B07f33A8B32118C", rpc: "https://forno.celo.org" },
+  testnet: { network: "eip155:11142220", asset: "0x01C5C0122039549AD1493B8220cABEdD739BC44E", usdc: "0x01C5C0122039549AD1493B8220cABEdD739BC44E", rpc: "https://forno.celo-sepolia.celo-testnet.org" },
 } as const;
 
 export function scoutClient(o: ScoutOptions) {
@@ -43,7 +43,7 @@ export function scoutClient(o: ScoutOptions) {
 
   const client = new x402Client();
   client.setSpendControls({
-    allowedAssets: [{ network: net.network, asset: getAddress(net.asset), maxAmountPerPayment: o.maxPerQuery ?? "100000" }],
+    allowedAssets: [...new Set([net.usdc, net.asset])].map((asset) => ({ network: net.network, asset: getAddress(asset), maxAmountPerPayment: o.maxPerQuery ?? "100000" })),
   } as any);
   client.register("eip155:*", new ExactEvmScheme(payer as any, { rpcUrl: net.rpc } as any));
   const payFetch = wrapFetchWithPayment(signedFetch, client);

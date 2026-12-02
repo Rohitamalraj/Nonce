@@ -15,6 +15,11 @@ import { NETWORK } from "./config.js";
 import { client as altanaClient, liveSession } from "./altana.js";
 import { scoutClient } from "./scout-client.js";
 import { eligibility } from "./redemption.js";
+import { publicClient } from "./campaign.js";
+import { parseAbi, type Address } from "viem";
+
+const SELF_REGISTRY = (process.env.SELF_REGISTRY ?? "0xaC3DF9ABf80d0F5c020C06B04Cced27763355944") as Address;
+const REGISTRY_ABI = parseAbi(["function getAgentId(address agentKey) view returns (uint256)"]);
 
 const SCOUT = process.env.SCOUT_URL ?? "http://localhost:8789";
 const DIR = fileURLToPath(new URL("../../.self/", import.meta.url));
@@ -57,6 +62,18 @@ export function mountScoutWeb(app: Express) {
   app.get("/api/scout/info", async (_req, res) => {
     try { res.json(await (await fetch(`${SCOUT}/info`)).json()); }
     catch { res.status(502).json({ error: "Scout is offline" }); }
+  });
+
+  // Free: an agent owner checks their rewards (Self agent id or agent address).
+  app.get("/api/rewards/:agent", async (req, res) => {
+    try {
+      let id = String(req.params.agent);
+      if (/^0x[0-9a-fA-F]{40}$/.test(id)) {
+        id = String(await publicClient.readContract({ address: SELF_REGISTRY, abi: REGISTRY_ABI, functionName: "getAgentId", args: [id as `0x${string}`] }).catch(() => 0n));
+      }
+      if (!/^\d+$/.test(id) || id === "0") return res.status(404).json({ error: "No Self agent found for that id or address." });
+      res.json({ agentId: id, ...(await eligibility("WELCOME3", BigInt(id))) });
+    } catch (e: any) { res.status(400).json({ error: e.shortMessage ?? e.message }); }
   });
 
   app.post("/api/scout/session", async (req, res) => {

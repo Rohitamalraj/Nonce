@@ -21,12 +21,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <nav>
             <Link href="/#how">How it works</Link>
             <Link href="/#merchants">Merchants</Link>
-            <Link href="/scout">Scout</Link>
+            <Link href="/start">Get started</Link>
+            <Link href="/scout">Demo</Link>
             <Link href="/dashboard">Dashboard</Link>
           </nav>
           <div className="nav-right">
             <Link href="/dashboard" className="ghost">Sign in</Link>
-            <Link href="/scout" className="btn primary">Try Scout</Link>
+            <Link href="/start" className="btn primary">Get started</Link>
           </div>
         </header>
         {children}

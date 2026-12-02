@@ -16,6 +16,7 @@ const NONCE = { nonceUrl: process.env.NONCE_URL ?? "http://localhost:8787", apiK
 export const PRICE = process.env.RESEARCH_PRICE ?? "50000"; // 0.05 USD₮ per query (6 dp)
 const MODEL = process.env.RESEARCH_MODEL ?? "openai/gpt-oss-120b";
 const FALLBACK = process.env.RESEARCH_FALLBACK_MODEL ?? "openai/gpt-oss-20b";
+const USDC = "0xcebA9300f2b948710d2653dD7B07f33A8B32118C";
 const PAY_TO = process.env.RESEARCH_PAY_TO || process.env.SHOP_PAY_TO || process.env.MERCHANT!;
 
 type Answer = { id: string; question: string; answer: string; sources: { title: string; url: string }[]; promo?: any; rewardId?: string; paymentTx?: string; at: number };
@@ -82,7 +83,11 @@ const server = new x402ResourceServer(facilitator);
 server.register("eip155:*", new ExactEvmScheme());
 const routes: RoutesConfig = {
   "POST /research": {
-    accepts: [{ scheme: "exact", network: X402_NETWORK, payTo: PAY_TO, price: { amount: PRICE, asset: X402_ASSET.address, extra: X402_ASSET.extra } }],
+    accepts: [
+      { scheme: "exact", network: X402_NETWORK, payTo: PAY_TO, price: { amount: PRICE, asset: X402_ASSET.address, extra: X402_ASSET.extra } },
+      // USDC (EIP-3009, gasless for the buyer): the default token for agents on buy (usebuy.ai).
+      ...(NETWORK === "mainnet" ? [{ scheme: "exact", network: X402_NETWORK, payTo: PAY_TO, price: { amount: PRICE, asset: USDC, extra: { name: "USDC", version: "2" } } }] : []),
+    ],
     description: "Scout: live web research with sources, one query",
   },
 } as any;
@@ -90,7 +95,7 @@ app.use(paymentMiddleware(routes, server));
 
 app.get("/info", (_req, res) => res.json({
   name: "Scout", description: "Live web research with sources, pay per query over x402 on Celo.",
-  price: PRICE, asset: "USD₮", network: X402_NETWORK, payTo: PAY_TO,
+  price: PRICE, asset: NETWORK === "mainnet" ? "USD₮ or USDC" : "USDC", network: X402_NETWORK, payTo: PAY_TO,
   offers: [
     { code: process.env.PROMO_CODE ?? "WELCOME3", terms: "Your first 3 queries refunded in USD₮. Once per real person (Self Agent ID), across all your agents." },
     { code: null, terms: "Every 7th query earns $1 cashback in your local stablecoin (cNGN, wBRL, wARS, wMXN, wCOP). Automatic for Self-verified agents." },

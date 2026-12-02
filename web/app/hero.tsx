@@ -79,8 +79,9 @@ export default function Hero() {
           <h1 className="display">One code.<br />One <em>real</em> person.</h1>
           <p className="lead">Welcome offers and loyalty cashback for businesses that sell to AI agents. Every reward is counted per real, verified person, and paid in local money they can spend.</p>
           <div className="actions">
-            <Link href="/scout" className="btn primary">Try Scout</Link>
-            <Link href="/#merchants" className="link-arrow">For merchants →</Link>
+            <Link href="/start" className="btn primary">Give your agent Scout</Link>
+            <Link href="/scout" className="link-arrow">Watch a demo agent →</Link>
+            <Link href="/#merchants" className="link-arrow">For sellers →</Link>
           </div>
         </div>
 

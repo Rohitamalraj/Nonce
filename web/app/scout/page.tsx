@@ -121,7 +121,7 @@ export default function Scout() {
     <main>
       <section style={{ paddingTop: 56, paddingBottom: 32 }}>
         <div className="wrap">
-          <span className="eyebrow">Scout · a research agent that sells to agents</span>
+          <span className="eyebrow">Hosted demo agent · Scout sells research to agents</span>
           <h1 className="display">Research, paid <em>per question</em>.</h1>
           <p className="lead">Scout searches the live web and answers with sources, 0.05 USD₮ a query over x402 on Celo. Rewards run on Nonce: <span className="mark">your first 3 queries are refunded</span>, and <span className="mark">every 7th earns $1 in your local currency</span>, once per real person.</p>
         </div>

@@ -2,7 +2,7 @@
 // live web research per query, paying over x402 on Celo from your own wallet, signed by your Self Agent ID.
 //
 //   claude mcp add scout -- npx tsx /path/to/Nonce/agent/src/mcp.ts
-//   env: SCOUT_URL, SCOUT_NETWORK (mainnet|testnet), SCOUT_PAYER_KEY, SCOUT_AGENT_KEY (Self agent key),
+//   env: SCOUT_URL, SCOUT_NETWORK (mainnet|testnet), SCOUT_AGENT_KEY (Self agent key, also pays by default), SCOUT_PAYER_KEY (optional),
 //        SCOUT_PROMO (e.g. WELCOME3), SCOUT_CURRENCY (cNGN|wBRL|wARS|wMXN|wCOP), SCOUT_RECIPIENT
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -11,14 +11,16 @@ import type { Hex } from "viem";
 import { scoutClient } from "./scout-client.js";
 
 const env = (k: string) => process.env[k]?.trim() || undefined;
-if (!env("SCOUT_PAYER_KEY")) {
-  console.error("SCOUT_PAYER_KEY is required (the wallet that pays for queries).");
+// The Self agent key is an ordinary Celo key: by default the agent pays from its own address.
+const payerKey = env("SCOUT_PAYER_KEY") ?? env("SCOUT_AGENT_KEY");
+if (!payerKey) {
+  console.error("Set SCOUT_AGENT_KEY (your Self agent key; fund its address with a little USDC or USD₮ on Celo).");
   process.exit(1);
 }
 const scout = scoutClient({
   scout: env("SCOUT_URL") ?? "http://localhost:8789",
   network: env("SCOUT_NETWORK") === "testnet" ? "testnet" : "mainnet",
-  payerKey: env("SCOUT_PAYER_KEY") as Hex,
+  payerKey: payerKey as Hex,
   agentKey: env("SCOUT_AGENT_KEY"),
   promo: env("SCOUT_PROMO"),
   currency: env("SCOUT_CURRENCY"),
