@@ -82,8 +82,8 @@ Mainnet: set `CHAIN_ID=42220`, `RPC_URL=https://forno.celo.org`, the mainnet Sel
 
 | Item | Value |
 |---|---|
-| NonceCampaign | _to be filled on mainnet run_ |
-| Agent wallet (operator) | _tbd_ |
+| NonceCampaign | [`0xe7a57b1fcc7bdcb0543b0e94ab788cf6ef610f1b`](https://celoscan.io/address/0xe7a57b1fcc7bdcb0543b0e94ab788cf6ef610f1b) (deploy tx [0x1787…91cf](https://celoscan.io/tx/0x178727e5c8adb7699522c97ea4c9fba34eba7829f6d50c9710488ff408eb91cf), tagged) |
+| Agent wallet (operator) | `0x61cdaCdF6fBd45d41B4A8A80652bd5ce23b5506B` |
 | Self Agent ID (agentId) | _tbd_ |
 | ERC-8004 agent ID | _tbd_ |
 | Altana wallet | _tbd_ |
