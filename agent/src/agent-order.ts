@@ -27,7 +27,7 @@ export async function orderViaAltana(o: Omit<OrderInput, "payerKey">) {
   const headers: Record<string, string> = { "content-type": "application/json", "x-promo-recipient": o.cashbackTo };
   if (o.promo) headers["x-promo-code"] = o.promo;
   if (o.agentKey) Object.assign(headers, await new SelfAgent({ privateKey: o.agentKey, network: NETWORK }).signRequest("POST", url, body));
-  const res = await altanaClient.fetchWithX402({ session: live.session, url, init: { method: "POST", headers, body }, preferRail: "eip3009" } as any);
+  const res = await altanaClient.fetchWithX402({ session: live.session, url, init: { method: "POST", headers, body }, preferRail: (process.env.CHAIN_ID === "42220" ? "permit2" : "eip3009") } as any);
   const order: any = await res.json().catch(() => null);
   const pr = res.headers.get("payment-response");
   const paymentTx: string | undefined = pr ? JSON.parse(Buffer.from(pr, "base64").toString()).transaction : undefined;

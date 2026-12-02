@@ -27,7 +27,7 @@ export type StartedOrder = { id: string; job: Job };
 export async function startOrder({ item, wallet, promo = "NEW2000", address }: { item: string; wallet: string; promo?: string; address?: string }): Promise<StartedOrder> {
   if (typeof item !== "string" || !isAddress(wallet)) throw Object.assign(new Error("Pick a dish and enter a valid Celo wallet address."), { status: 400 });
   const payerKey = (process.env.HOSTED_AGENT_PAYER_KEY || process.env.CUSTOMER_KEY) as Hex;
-  if (!payerKey) throw Object.assign(new Error("Hosted agent wallet not configured."), { status: 503 });
+  if (!payerKey && process.env.AGENT_PAYS_VIA_ALTANA !== "on") throw Object.assign(new Error("Hosted agent wallet not configured."), { status: 503 });
   let session;
   try { session = await requestRegistration({ mode: "wallet-free", network: NETWORK }); }
   catch (e: any) { throw Object.assign(new Error(`Self registration unavailable: ${e.message ?? e}`), { status: 502 }); }
