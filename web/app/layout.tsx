@@ -21,12 +21,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <nav>
             <Link href="/#how">How it works</Link>
             <Link href="/#merchants">Merchants</Link>
-            <Link href="/shop">Demo shop</Link>
+            <Link href="/scout">Scout</Link>
             <Link href="/dashboard">Dashboard</Link>
           </nav>
           <div className="nav-right">
             <Link href="/dashboard" className="ghost">Sign in</Link>
-            <Link href="/shop" className="btn primary">Try the demo</Link>
+            <Link href="/scout" className="btn primary">Try Scout</Link>
           </div>
         </header>
         {children}
@@ -37,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <p className="muted">One code. One real person. Paid in local money.</p>
             </div>
             <div className="footer-links">
-              <Link href="/shop">Demo shop</Link>
+              <Link href="/scout">Scout</Link>
               <Link href="/dashboard">Dashboard</Link>
               <Link href="/#merchants">Integrate</Link>
             </div>

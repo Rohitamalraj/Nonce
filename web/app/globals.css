@@ -330,3 +330,33 @@ pre.code .c { color: #8a8a8a; }
 .suggest button:hover { border-color: var(--ink); }
 .chat-input { display: flex; gap: 8px; margin-top: 8px; }
 .chat-input input { flex: 1; min-width: 0; padding: 12px 14px; border: 1px solid #ddd; border-radius: 12px; font: inherit; }
+
+/* Scout */
+.scout-thread { display: flex; flex-direction: column; gap: 18px; }
+.scout-empty { border: 1px dashed var(--line); padding: 28px; }
+.scout-answer { border: 1px solid var(--ink); background: var(--white); padding: 22px 24px; }
+.scout-answer .h3 { margin: 0 0 12px; }
+.scout-body { white-space: pre-wrap; font-size: 15px; line-height: 1.6; }
+.scout-sources { margin: 14px 0 0; padding-left: 20px; font-size: 13px; color: var(--muted); }
+.scout-sources a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; word-break: break-word; }
+.scout-meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+.scout-meta > a { font-family: var(--mono); text-decoration: underline; text-underline-offset: 3px; }
+.reward-chip { padding: 4px 10px; border: 1px solid var(--ink); font-size: 13px; }
+.reward-chip a { text-decoration: underline; }
+.reward-chip.ok { background: var(--yellow); }
+.reward-chip.no { background: #ffe1e1; border-color: #c33; }
+.reward-chip.wait, .reward-chip.count { background: var(--paper); }
+.select { width: 100%; font: 16px var(--sans); padding: 14px 16px; border: 1px solid var(--ink); background: var(--white); color: var(--ink); }
+.reward-block { border-top: 1px solid var(--line); padding: 14px 0; }
+.reward-block b { display: block; margin-bottom: 10px; }
+.reward-block small { color: var(--muted); }
+.dots, .stamps { display: flex; gap: 8px; margin-bottom: 8px; }
+.dots i { width: 18px; height: 18px; border: 1.5px solid var(--ink); border-radius: 50%; }
+.dots i.on { background: var(--yellow); }
+.stamps i { width: 30px; height: 30px; border: 1.5px solid var(--ink); display: grid; place-items: center; font: 700 10px var(--sans); font-style: normal; }
+.stamps i.on { background: var(--ink); }
+.stamps i.gift { background: var(--yellow); border-style: dashed; }
+.mcp { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+.mcp summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.code.small { font-size: 12px; padding: 14px; overflow-x: auto; }
+@media (max-width: 860px) { .scout-answer { padding: 18px; } }
