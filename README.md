@@ -86,6 +86,6 @@ Mainnet: set `CHAIN_ID=42220`, `RPC_URL=https://forno.celo.org`, the mainnet Sel
 | Agent wallet (operator) | `0x61cdaCdF6fBd45d41B4A8A80652bd5ce23b5506B` |
 | Self Agent ID (agentId) | _tbd_ |
 | ERC-8004 agent ID | **10217**, owned by the operator (register tx [0x9ba6…4561](https://celoscan.io/tx/0x9ba69cb934fb0cbbbae242db4ce35607ec49f212e08941f8fb681c9505f04561), tagged) |
-| Altana wallet | _tbd_ |
+| Altana wallet | [`0x3D50bB3F1622567765246857339757D6D119D42b`](https://celoscan.io/address/0x3D50bB3F1622567765246857339757D6D119D42b), session key granted (tx [0xb4c6…d3d0](https://celoscan.io/tx/0xb4c6783607bb2af8202e497db7c7ff0d65b76b81df75e8600a5eb52850b7d3d0)): USD₮ transfer only, cap 6 USD₮, 30-day expiry |
 | x402 PayTo | _tbd_ |
 | Tx: claim / x402 / Textile FX / revoke | _tbd_ |
