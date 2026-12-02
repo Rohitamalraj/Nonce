@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 type Source = { title: string; url: string };
 type Rewards = { kind: "None" | "Welcome" | "Loyalty"; reason?: string; welcomeLeft?: number; purchases?: number; untilLoyalty?: number };
@@ -19,6 +19,23 @@ const SUGGEST = ["What is the naira to dollar rate today?", "Best stablecoin on-
 const short = (h?: string) => (h ? `${h.slice(0, 8)}…${h.slice(-6)}` : "");
 const isTx = (h?: string) => !!h && /^0x[0-9a-f]{64}$/i.test(h);
 const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} } };
+
+// Minimal, safe rendering of the answer: paragraphs, "- " bullets and **bold** (no HTML injection).
+function Rich({ text }: { text: string }) {
+  const clean = text.replace(/\n+\**\s*Sources?\s*:?\**\s*:?[\s\S]*$/i, "").trim();
+  const bold = (line: string) => line.split(/(\*\*[^*]+\*\*)/g).map((p, i) => (p.startsWith("**") && p.endsWith("**") ? <b key={i}>{p.slice(2, -2)}</b> : p));
+  const blocks: React.ReactElement[] = [];
+  let list: string[] = [];
+  const flush = () => { if (list.length) { blocks.push(<ul key={blocks.length}>{list.map((l, i) => <li key={i}>{bold(l)}</li>)}</ul>); list = []; } };
+  for (const raw of clean.split("\n")) {
+    const line = raw.trim();
+    if (/^[-*•]\s+/.test(line)) { list.push(line.replace(/^[-*•]\s+/, "")); continue; }
+    flush();
+    if (line) blocks.push(<p key={blocks.length}>{bold(line.replace(/^#+\s*/, ""))}</p>);
+  }
+  flush();
+  return <>{blocks}</>;
+}
 
 function earned(a: Answer) {
   const r = a.reward?.result;
@@ -124,7 +141,7 @@ export default function Scout() {
               return (
                 <article key={a.id} className="scout-answer">
                   <h3 className="h3">{a.question}</h3>
-                  <div className="scout-body">{a.answer}</div>
+                  <div className="scout-body"><Rich text={a.answer} /></div>
                   {a.sources?.length > 0 && (
                     <ol className="scout-sources">{a.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></li>)}</ol>
                   )}

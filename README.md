@@ -94,4 +94,8 @@ Mainnet: `NONCE_NETWORK=mainnet` (uses the `MAINNET_*` values in `.env`) and `AL
 | ERC-8004 agent ID | **10217**, owned by the operator (register tx [0x9ba6…4561](https://celoscan.io/tx/0x9ba69cb934fb0cbbbae242db4ce35607ec49f212e08941f8fb681c9505f04561), tagged) |
 | Altana wallet | [`0x3D50bB3F1622567765246857339757D6D119D42b`](https://celoscan.io/address/0x3D50bB3F1622567765246857339757D6D119D42b), session key granted (tx [0xb4c6…d3d0](https://celoscan.io/tx/0xb4c6783607bb2af8202e497db7c7ff0d65b76b81df75e8600a5eb52850b7d3d0)): USD₮ transfer only, cap 6 USD₮, 30-day expiry |
 | Scout x402 PayTo (merchant) | `0xa829C88Bb1bf4171378b85193a5C03e09536997C` |
-| Tx: query / welcome refund / loyalty FX / refusal / revoke | _filled as they happen_ |
+| First real query (Self agent #244, real passport) | x402 payment [0x4f50…e639](https://celoscan.io/tx/0x4f502f02b207611fa80c074540e63710b74baeb0dcd2b5085723023385bee639) · purchase + Welcome claim [0xdac1…22e8](https://celoscan.io/tx/0xdac18322ddf4ecefd2055b8411b13f0840024ebf9a741ccbf4085fa635f622e8) · refund 0.05 USD₮ via Altana [0xa904…d8d6](https://celoscan.io/tx/0xa904a1414e6240d88ab0e3679ddbfd110dee769f28e884247409faf8ba1ad8d6) · markPaid [0x2c21…7ef0](https://celoscan.io/tx/0x2c2152a40618138c86c6373bc29f31343c7ac803bd87d04e39ffbd05ae767ef0) |
+| Loyalty FX / refusal / revoke | _filled as they happen_ |
+
+Costs seen on mainnet: Altana's relay charges ~0.005 USD₮ per session-key transfer (from the merchant budget);
+operator gas is ~0.02–0.04 CELO per recorded purchase at ~200 gwei.

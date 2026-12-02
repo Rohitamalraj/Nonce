@@ -337,7 +337,10 @@ pre.code .c { color: #8a8a8a; }
 .scout-empty { border: 1px dashed var(--line); padding: 28px; }
 .scout-answer { border: 1px solid var(--ink); background: var(--white); padding: 22px 24px; }
 .scout-answer .h3 { margin: 0 0 12px; }
-.scout-body { white-space: pre-wrap; font-size: 15px; line-height: 1.6; }
+.scout-body { font-size: 15px; line-height: 1.6; }
+.scout-body p { margin: 0 0 10px; }
+.scout-body ul { margin: 0 0 10px; padding-left: 20px; }
+.scout-body li { margin-bottom: 4px; }
 .scout-sources { margin: 14px 0 0; padding-left: 20px; font-size: 13px; color: var(--muted); }
 .scout-sources a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; word-break: break-word; }
 .scout-meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }

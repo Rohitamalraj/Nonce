@@ -30,7 +30,7 @@ async function complete(model: string, question: string) {
       temperature: 0.2,
       tools: [{ type: "browser_search" }],
       messages: [
-        { role: "system", content: "You are Scout, a research agent. Search the web, then answer in at most 180 words: a direct answer first, then the key facts as short bullets. Be precise with numbers and dates. Do not include citation markers; sources are listed separately." },
+        { role: "system", content: "You are Scout, a research agent. Search the web, then answer in at most 180 words: a direct answer first, then the key facts as short bullets. Be precise with numbers and dates. Do not include citation markers, a Sources section, or links: sources are shown separately. Use **bold** sparingly and '- ' for bullets." },
         { role: "user", content: question },
       ],
     }),
@@ -57,7 +57,10 @@ async function research(question: string): Promise<{ answer: string; sources: { 
     .filter((r: any) => r.url && !seen.has(r.url) && seen.add(r.url))
     .slice(0, 5)
     .map((r: any) => ({ title: String(r.title ?? r.url), url: String(r.url) }));
-  const answer = String(m.content ?? "").replace(/【[^】]*】/g, "").trim();
+  const answer = String(m.content ?? "")
+    .replace(/【[^】]*】/g, "")
+    .replace(/\n+\**\s*Sources?\s*:?\**\s*:?[\s\S]*$/i, "") // the model's own source list (we show real links)
+    .trim();
   return { answer, sources };
 }
 
