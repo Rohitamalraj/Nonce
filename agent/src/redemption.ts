@@ -1,13 +1,19 @@
-// Core Nonce engine: one promo reward per verified human, paid in cNGN.
+// Core Nonce engine: every paid purchase by a Self-verified agent is recorded against the HUMAN behind it.
+//   - Welcome (promo code): the human's first N purchases are refunded in USD₮.
+//   - Loyalty: every n-th purchase earns a reward in the human's local stablecoin (Textile FX).
+// All of a person's agents count as one customer; bots and unverified agents are refused onchain.
 import type { Address, Hex } from "viem";
 import { SelfAgentVerifier } from "@selfxyz/agent-sdk";
-import { NETWORK, config } from "./config.js";
-import { check, claim, reject, markPaid, publicClient, ZERO32, type Reason } from "./campaign.js";
-import { payInCngn } from "./payout.js";
+import { NETWORK } from "./config.js";
+import { check, purchase, reject, markPaid, statusOf, ZERO32, type Reason, type Kind } from "./campaign.js";
+import { payInLocal, refundUsdt } from "./payout.js";
+import { publicClient } from "./campaign.js";
+import { config } from "./config.js";
 import abi from "./NonceCampaign.abi.json" with { type: "json" };
 
-// All of a person's agents are accepted (Self allows up to 10 per human on mainnet); the LIMIT is shared:
-// NonceCampaign keys claims on the human nullifier, so a second agent of the same person gets AlreadyClaimed.
+const LOYALTY_EVERY = await publicClient.readContract({ address: config.campaign, abi, functionName: "loyaltyEvery" }).catch(() => 7n) as bigint;
+
+// All of a person's agents are accepted (Self allows up to 10 per human); they share one reward allowance.
 export const AGENTS_PER_HUMAN = Number(process.env.AGENTS_PER_HUMAN ?? 10);
 export const verifier = SelfAgentVerifier.create().network(NETWORK).sybilLimit(AGENTS_PER_HUMAN).build();
 
@@ -30,34 +36,41 @@ export async function recordRejection(agentId: bigint, reason: Reason, detail?: 
   return { status: "rejected" as const, reason, detail, tx };
 }
 
-export type Redemption =
-  | { status: "rejected"; reason: Reason; detail?: string; tx?: string }
-  | { status: "paid"; claimTx: string; treasuryTx?: string; swapTx: string; payoutTx: string; cngn: string; paidTx: string };
+export type Redemption = {
+  status: "rewarded" | "counted" | "rejected";
+  purchaseTx?: string;
+  nth?: number;                       // this human's purchase count
+  kind?: Kind;                        // reward earned by this purchase
+  reason?: Reason;                    // why the promo code didn't apply (if one was given)
+  payout?: { tx: string; amountOut: string; currency: string; treasuryTx?: string; swapTx?: string; paidTx: string };
+  status_after?: { welcomeLeft: number; purchases: number; untilLoyalty: number };
+};
 
-/** Eligibility only (no gas). */
+/** Preview (no gas): what the next purchase by this agent's human earns. */
 export async function eligibility(code: string, agentId: bigint) {
   const r = await check(code, agentId);
-  return { eligible: r.reason === "None", reason: r.reason };
+  const status = r.humanId > 0n ? await statusOf(r.humanId) : undefined;
+  return { eligible: r.kind !== "None", kind: r.kind, reason: r.reason, ...status };
 }
 
-/** Claim onchain for the human behind `agentId` and pay the reward in cNGN. */
-export async function redeem(p: { code: string; agentId: bigint; recipient: Address; orderRef?: Hex }): Promise<Redemption> {
-  // Contract re-derives the human from the Self registry and enforces one claim per human.
+/** Record a paid purchase for the human behind `agentId`, and pay the reward it earns (if any). */
+export async function redeem(p: { code: string; agentId: bigint; recipient: Address; orderRef?: Hex; currency?: string }): Promise<Redemption> {
   const pre = await check(p.code, p.agentId);
+  const r = await purchase(p.code, p.agentId, p.recipient, p.orderRef ?? ZERO32);
+  if (pre.humanId === 0n) return { status: "rejected", reason: pre.reason, purchaseTx: r.tx };
 
-  // Claimed earlier but the payout failed → retry the payout, no second claim.
-  let claimTx: string | undefined;
-  if (pre.reason === "AlreadyClaimed") {
-    const paid = (await publicClient.readContract({ address: config.campaign, abi, functionName: "payoutTx", args: [pre.humanId] })) as string;
-    if (/^0x0+$/.test(paid)) claimTx = "retry-unpaid-claim";
-  }
-  if (!claimTx) {
-    claimTx = await claim(p.code, p.agentId, p.recipient, p.orderRef ?? ZERO32);
-    if (pre.reason !== "None") return { status: "rejected", reason: pre.reason, tx: claimTx };
-  }
+  const base = { purchaseTx: r.tx, nth: Number(r.nth), reason: pre.reason !== "None" ? pre.reason : undefined };
+  // Computed from this purchase's own event (an RPC read right after the tx can lag a block).
+  const st = await statusOf(pre.humanId);
+  const every = Number(LOYALTY_EVERY);
+  const after = { welcomeLeft: Math.max(0, st.welcomeLeft - (r.kind === "Welcome" && st.purchases < Number(r.nth) ? 1 : 0)), purchases: Number(r.nth), untilLoyalty: every - (Number(r.nth) % every) };
+  if (r.claimId === 0n) return { status: "counted", kind: "None", ...base, status_after: after };
 
-  const ceiling = (await publicClient.readContract({ address: config.campaign, abi, functionName: "rewardAmount" })) as bigint;
-  const fx = await payInCngn(p.recipient, ceiling);
-  const paidTx = await markPaid(pre.humanId, fx.tx, fx.cngn);
-  return { status: "paid", claimTx, treasuryTx: fx.treasuryTx, swapTx: fx.swapTx, payoutTx: fx.tx, cngn: fx.cngn.toString(), paidTx };
+  const fx = r.kind === "Welcome" ? await refundUsdt(p.recipient, r.reward) : await payInLocal(p.recipient, r.reward, p.currency);
+  const paidTx = await markPaid(r.claimId, fx.tx, fx.amountOut);
+  return {
+    status: "rewarded", kind: r.kind, ...base,
+    payout: { tx: fx.tx, amountOut: fx.amountOut.toString(), currency: fx.currency, treasuryTx: fx.treasuryTx, swapTx: fx.swapTx, paidTx },
+    status_after: after,
+  };
 }

@@ -13,3 +13,6 @@ dist/
 .claude/
 .agents/
 agent.log
+shop.log
+web.log
+research.log

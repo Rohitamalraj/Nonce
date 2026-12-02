@@ -9,7 +9,7 @@ import { mountClaimFlow } from "./claim-flow.js";
 import { mountShoppingAgent } from "./shopping-agent.js";
 import { mountPromoApi } from "./promo-api.js";
 import { mountActivity } from "./activity.js";
-import { redeem, recordRejection, verifyAgent } from "./redemption.js";
+import { eligibility } from "./redemption.js";
 
 const app = express();
 app.use(express.json({ verify: (req, _res, buf) => ((req as any).rawBody = buf) }));
@@ -26,38 +26,23 @@ app.get("/health", (_req, res) => res.json({ ok: true, network: NETWORK, campaig
 app.get("/api/campaign", async (_req, res) => {
   try {
     const read = (functionName: string) => publicClient.readContract({ address: config.campaign, abi, functionName }) as Promise<bigint>;
-    const [budget, reward, claims] = await Promise.all([read("budgetRemaining"), read("rewardAmount"), read("claimCount")]);
+    const [budget, welcomeReward, welcomeMax, loyaltyReward, loyaltyEvery, claims, purchases] = await Promise.all(
+      ["budgetRemaining", "welcomeReward", "welcomeMax", "loyaltyReward", "loyaltyEvery", "claimCount", "purchaseCount"].map(read),
+    );
     res.json({
-      campaign: config.campaign, network: NETWORK, claims: claims.toString(), budgetRemaining: budget.toString(),
-      rewardCeiling: reward.toString(), rewardNgn: process.env.REWARD_CNGN ? Number(process.env.REWARD_CNGN) / 1e6 : null,
+      campaign: config.campaign, network: NETWORK, code: process.env.PROMO_CODE ?? "WELCOME3",
+      budgetRemaining: budget.toString(), claims: claims.toString(), purchases: purchases.toString(),
+      welcome: { reward: welcomeReward.toString(), perHuman: Number(welcomeMax) },
+      loyalty: { reward: loyaltyReward.toString(), every: Number(loyaltyEvery) },
     });
   } catch (e: any) { res.status(502).json({ error: e.shortMessage ?? e.message }); }
 });
 
-/** Paid (x402): is the human behind this Self agent eligible for this campaign? */
+/** Paid (x402): what does the human behind this Self agent get on their next purchase? */
 app.get("/api/human-check/:agentId", async (req, res) => {
   try {
-    const r = await check(process.env.PROMO_CODE ?? "", BigInt(req.params.agentId));
-    res.json({ agentId: req.params.agentId, eligible: r.reason === "None", reason: r.reason });
+    res.json({ agentId: req.params.agentId, ...(await eligibility(process.env.PROMO_CODE ?? "", BigInt(req.params.agentId))) });
   } catch (e: any) { res.status(400).json({ error: e.shortMessage ?? e.message }); }
-});
-
-/** Direct redeem (no purchase): POST /redeem { code, recipient }, signed by a Self agent. */
-app.post("/redeem", async (req, res) => {
-  const { code, recipient } = req.body ?? {};
-  if (typeof code !== "string" || !isAddress(recipient)) return res.status(400).json({ error: "body must be { code, recipient }" });
-  try {
-    const v = await verifyAgent({
-      signature: req.header("x-self-agent-signature") ?? "", timestamp: req.header("x-self-agent-timestamp") ?? "",
-      method: req.method, url: req.originalUrl, body: (req as any).rawBody?.toString("utf8"),
-    });
-    if (!v.ok) return res.status(403).json(await recordRejection(v.agentId, v.reason, v.detail));
-    const r = await redeem({ code, agentId: v.agentId, recipient: recipient as Address });
-    res.status(r.status === "paid" ? 200 : 403).json(r);
-  } catch (e: any) {
-    console.error(e);
-    res.status(500).json({ error: e.shortMessage ?? e.message });
-  }
 });
 
 app.listen(config.port, () => console.log(`Nonce agent on :${config.port} (${NETWORK})`));

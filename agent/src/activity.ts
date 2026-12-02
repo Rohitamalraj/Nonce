@@ -37,9 +37,10 @@ async function activity() {
   const items = logs.map((l) => {
     const a = l.args ?? {};
     const base = { tx: l.transactionHash, block: Number(l.blockNumber), time: blocks.get(l.blockNumber) ?? null };
-    if (l.eventName === "Claimed") return { ...base, type: "claimed", agentId: String(a.agentId), human: String(a.humanId).slice(0, 10), recipient: a.recipient, orderRef: a.orderRef };
+    if (l.eventName === "Purchased") return { ...base, type: "purchased", agentId: String(a.agentId), human: String(a.humanId).slice(0, 10), nth: Number(a.nth), orderRef: a.orderRef };
+    if (l.eventName === "Claimed") return { ...base, type: "claimed", kind: ["None", "Welcome", "Loyalty"][Number(a.kind)], claimId: String(a.claimId), agentId: String(a.agentId), human: String(a.humanId).slice(0, 10), recipient: a.recipient, reward: String(a.reward), nth: Number(a.nth), orderRef: a.orderRef };
     if (l.eventName === "ClaimRejected") return { ...base, type: "rejected", agentId: String(a.agentId), reason: REASONS[Number(a.reason)] };
-    if (l.eventName === "Paid") return { ...base, type: "paid", human: String(a.humanId).slice(0, 10), cngn: String(a.cngnAmount), fxTx: a.fxTxHash };
+    if (l.eventName === "Paid") return { ...base, type: "paid", claimId: String(a.claimId), human: String(a.humanId).slice(0, 10), amountOut: String(a.amountOut), payoutTx: a.payoutTx };
     return { ...base, type: String(l.eventName).toLowerCase() };
   }).reverse();
   const data = {
@@ -48,6 +49,8 @@ async function activity() {
       paid: items.filter((i) => i.type === "paid").length,
       rejected: items.filter((i) => i.type === "rejected").length,
       claimed: items.filter((i) => i.type === "claimed").length,
+      purchases: items.filter((i) => i.type === "purchased").length,
+      humans: new Set(items.filter((i) => i.type === "purchased").map((i: any) => i.human)).size,
     },
     items,
   };

@@ -1,6 +1,6 @@
 // Merchant-facing Nonce API. Merchants (x402 sellers, apps) call it from their checkout:
-//   POST /v1/promo/check    { code, agentId }                       -> { eligible, reason }
-//   POST /v1/promo/redeem   { code, agentId, recipient, orderRef }  -> 202 { id }   (claim + cNGN cashback)
+//   POST /v1/promo/check    { code?, agentId }                                -> { kind, reason, welcomeLeft, purchases, untilLoyalty }
+//   POST /v1/promo/redeem   { code?, agentId, recipient, orderRef, currency? } -> 202 { id }   (record purchase + pay reward)
 //   POST /v1/promo/reject   { agentId, reason, detail }             -> recorded onchain
 //   GET  /v1/promo/redemptions/:id                                  -> job status / result
 // Auth: `Authorization: Bearer <merchant key>` (NONCE_MERCHANT_KEYS="name:key,name2:key2").
@@ -40,8 +40,8 @@ export function mountPromoApi(app: Express) {
 
   app.post("/v1/promo/check", auth, async (req, res) => {
     const agentId = agentIdOf(req.body?.agentId);
-    if (typeof req.body?.code !== "string" || agentId === undefined) return res.status(400).json({ error: "{ code, agentId } required" });
-    try { res.json(await eligibility(req.body.code, agentId)); }
+    if (agentId === undefined) return res.status(400).json({ error: "{ code?, agentId } required" });
+    try { res.json(await eligibility(typeof req.body?.code === "string" ? req.body.code : "", agentId)); }
     catch (e: any) { res.status(502).json({ error: e.shortMessage ?? e.message }); }
   });
 
@@ -56,17 +56,18 @@ export function mountPromoApi(app: Express) {
   });
 
   app.post("/v1/promo/redeem", auth, (req, res) => {
-    const { code, recipient, orderRef } = req.body ?? {};
+    const { recipient, orderRef, currency } = req.body ?? {};
+    const code = typeof req.body?.code === "string" ? req.body.code : "";
     const agentId = agentIdOf(req.body?.agentId);
-    if (typeof code !== "string" || agentId === undefined || !isAddress(recipient)) {
-      return res.status(400).json({ error: "{ code, agentId, recipient, orderRef? } required" });
+    if (agentId === undefined || !isAddress(recipient)) {
+      return res.status(400).json({ error: "{ code?, agentId, recipient, orderRef?, currency? } required" });
     }
     if (orderRef !== undefined && !(isHex(orderRef) && orderRef.length === 66)) {
       return res.status(400).json({ error: "orderRef must be a 32-byte hex (e.g. the x402 settlement tx hash)" });
     }
     const job: Job = { id: randomUUID(), merchant: (req as any).merchant, status: "processing", createdAt: Date.now() };
     jobs.set(job.id, job);
-    redeem({ code, agentId, recipient: recipient as Address, orderRef: orderRef as Hex | undefined })
+    redeem({ code, agentId, recipient: recipient as Address, orderRef: orderRef as Hex | undefined, currency: typeof currency === "string" ? currency : undefined })
       .then((r) => Object.assign(job, { status: "done", result: r }))
       .catch((e) => { console.error(e); Object.assign(job, { status: "error", error: e.shortMessage ?? e.message }); });
     res.status(202).json({ id: job.id, status: job.status });

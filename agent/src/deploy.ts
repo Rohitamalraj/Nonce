@@ -16,10 +16,15 @@ const env = (k: string) => { const v = process.env[(MAIN ? "MAINNET_" : "") + k]
 const art = JSON.parse(fs.readFileSync(fileURLToPath(new URL("../../contracts/out/NonceCampaign.sol/NonceCampaign.json", import.meta.url)), "utf8"));
 const account = privateKeyToAccount(env("MERCHANT_KEY") as Hex);
 const registry = MAIN ? "0xaC3DF9ABf80d0F5c020C06B04Cced27763355944" : "0x043DaCac8b0771DD5b444bCC88f2f8BBDBEdd379";
-const payoutToken = MAIN ? "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f" : env("PAYOUT_TOKEN");
 const endsAt = BigInt(Math.floor(Date.now() / 1000) + Number(process.env.DURATION_SECONDS ?? 30 * 86400));
-const args = [registry, env("OPERATOR"), keccak256(toBytes(process.env.PROMO_CODE ?? "NEW2000")),
-  BigInt(process.env.REWARD_USDT ?? "1500000"), BigInt(process.env.BUDGET_USDT ?? "6000000"), payoutToken, endsAt] as const;
+const args = [
+  registry, env("OPERATOR"), keccak256(toBytes(process.env.PROMO_CODE ?? "WELCOME3")),
+  BigInt(process.env.WELCOME_REWARD ?? "50000"),    // refund = one query (0.05 USD₮)
+  BigInt(process.env.WELCOME_MAX ?? "3"),           // first 3 queries per human
+  BigInt(process.env.LOYALTY_REWARD ?? "1000000"),  // $1 in local currency (Textile minimum)
+  BigInt(process.env.LOYALTY_EVERY ?? "7"),         // every 7th query
+  BigInt(process.env.BUDGET_USDT ?? "6000000"), endsAt,
+] as const;
 
 const codes = (process.env.ATTRIBUTION_CODES ?? "nonce").split(",").map((s) => s.trim()).filter(Boolean);
 const data = concat([encodeDeployData({ abi: art.abi, bytecode: art.bytecode.object, args }), toDataSuffix(codes) as Hex]);
