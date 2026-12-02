@@ -1,15 +1,15 @@
 import { LogoMark } from "./logo";
 
 const CARDS = [
-  { ok: true, m: "QuickChop", d: "quickchop.ng", t: "Amara's agent ordered jollof rice. First order: ₦2,000 back in cNGN." },
-  { ok: false, m: "Rejected", d: "onchain · SybilLimit", t: "Same passport, third agent. The order went through; the cashback didn't." },
-  { ok: true, m: "Ride app", d: "pilot merchant", t: "Kemi's agent booked an airport ride. New rider bonus paid in naira." },
-  { ok: false, m: "Rejected", d: "onchain · NoHumanProof", t: "Bot #48 hammered NEW2000 from 40 wallets. Zero payouts." },
-  { ok: true, m: "Grocer", d: "pilot merchant", t: "Tunde's agent restocked the pantry. Welcome cashback, once, verified." },
-  { ok: false, m: "Rejected", d: "onchain · AlreadyClaimed", t: "Amara's second wallet tried again. One human, one reward." },
+  { ok: true, m: "Scout", d: "research agent", t: "Amara's assistant bought a market brief with WELCOME3. Query refunded in USD₮." },
+  { ok: false, m: "Refused", d: "onchain · AlreadyClaimed", t: "Same passport, a fourth agent. The answer was served; the refund wasn't." },
+  { ok: true, m: "Scout", d: "loyalty", t: "Tunde's 7th query this week. $1 cashback landed in wBRL." },
+  { ok: false, m: "Refused", d: "onchain · BadSignature", t: "A bot farm paid for 40 queries from 40 wallets. Zero rewards." },
+  { ok: true, m: "Data API", d: "pilot merchant", t: "Kemi's agent pulled FX rates. Welcome credit, once per verified human." },
+  { ok: false, m: "Refused", d: "onchain · NoHumanProof", t: "Agent with no verified human behind it. Served, not rewarded." },
 ];
 
-const MERCHANTS = ["Food", "Rides", "Grocery", "Travel", "Tickets", "Pharmacy", "Airtime", "Fashion"];
+const MERCHANTS = ["Research", "Data APIs", "Compute", "Inference", "Search", "Maps", "Scraping", "Bookings"];
 
 export default function FeedStrip() {
   const row = [...CARDS, ...CARDS];

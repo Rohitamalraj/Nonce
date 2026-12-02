@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 
-type Activity = { counts: { paid: number; rejected: number; claimed: number } };
-type Campaign = { budgetRemaining: string; rewardCeiling: string; rewardNgn: number | null };
+type Activity = { counts: { paid: number; rejected: number; claimed: number; purchases?: number; humans?: number } };
+type Campaign = { budgetRemaining: string; purchases?: string };
 
 export default function LiveStats() {
   const [a, setA] = useState<Activity | null>(null);
@@ -24,14 +24,13 @@ export default function LiveStats() {
     return () => { alive = false; clearInterval(t); };
   }, []);
 
-  const left = c ? Math.floor(Number(c.budgetRemaining) / Number(c.rewardCeiling)) : null;
   const dash = down ? "—" : "…";
   return (
     <div className="stats">
-      <div className="stat yl"><b>{a ? a.counts.paid : dash}</b><span>real people paid</span></div>
-      <div className="stat bk"><b>{a ? a.counts.rejected : dash}</b><span>farmers &amp; repeats rejected</span></div>
-      <div className="stat"><b>{c?.rewardNgn ? `₦${c.rewardNgn.toLocaleString()}` : dash}</b><span>cashback per person</span></div>
-      <div className="stat"><b>{left ?? dash}</b><span>rewards left in budget</span></div>
+      <div className="stat yl"><b>{a ? a.counts.humans ?? 0 : dash}</b><span>verified people served</span></div>
+      <div className="stat"><b>{a ? a.counts.purchases ?? 0 : dash}</b><span>paid queries counted</span></div>
+      <div className="stat"><b>{a ? a.counts.paid : dash}</b><span>rewards paid</span></div>
+      <div className="stat bk"><b>{a ? a.counts.rejected : dash}</b><span>farming attempts refused</span></div>
     </div>
   );
 }

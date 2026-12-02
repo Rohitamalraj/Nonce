@@ -33,6 +33,7 @@ function earned(a: Answer) {
 export default function Scout() {
   const [wallet, setWallet] = useState("");
   const [currency, setCurrency] = useState("cNGN");
+  const [promo, setPromo] = useState("WELCOME3");
   const [session, setSession] = useState<Session | null>(null);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [q, setQ] = useState("");
@@ -62,7 +63,7 @@ export default function Scout() {
     if (!/^0x[0-9a-fA-F]{40}$/.test(wallet.trim())) return setErr("Enter your wallet address (0x…) for rewards.");
     setBusy(true);
     try {
-      const r = await fetch("/api/scout/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet: wallet.trim(), currency, reuse: store.get("scout-session") }) });
+      const r = await fetch("/api/scout/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet: wallet.trim(), currency, promo, reuse: store.get("scout-session") }) });
       const s = await r.json();
       if (!r.ok) throw new Error(s.error);
       store.set("scout-session", s.id); store.set("scout-wallet", wallet.trim()); store.set("scout-currency", currency);
@@ -147,10 +148,14 @@ export default function Scout() {
           <aside className="panel">
             {(!session || session.status === "error") && (
               <>
-                <div className="promo-box"><span>Welcome offer</span><code>WELCOME3</code></div>
+                <div className="promo-box"><span>Welcome offer: first 3 queries refunded</span><code>WELCOME3</code></div>
                 <label className="field">
                   <span>Wallet for your rewards</span>
                   <input value={wallet} onChange={(e) => setWallet(e.target.value)} placeholder="0x…" spellCheck={false} autoComplete="off" />
+                </label>
+                <label className="field">
+                  <span>Promo code (optional)</span>
+                  <input value={promo} onChange={(e) => setPromo(e.target.value.toUpperCase())} placeholder="WELCOME3" spellCheck={false} autoComplete="off" />
                 </label>
                 <label className="field">
                   <span>Cashback currency</span>
@@ -186,7 +191,7 @@ export default function Scout() {
                   <div className="stamps">{Array.from({ length: 7 }, (_, i) => <i key={i} className={i < stamps ? "on" : i === 6 ? "gift" : ""}>{i === 6 ? "$1" : ""}</i>)}</div>
                   <small>{7 - stamps} {7 - stamps === 1 ? "query" : "queries"} to $1 in {session.currency}</small>
                 </div>
-                <p className="muted" style={{ fontSize: 13 }}>Counted per real person across all your agents. Rewards go to {short(session.wallet)}.</p>
+                <p className="muted" style={{ fontSize: 13 }}>Code: <b>{(session as any).promo || "none"}</b>{rw?.reason === "BadCode" ? " (not valid)" : ""}. Counted per real person across all your agents. Rewards go to {short(session.wallet)}.</p>
               </>
             )}
 

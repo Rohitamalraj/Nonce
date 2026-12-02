@@ -21,7 +21,7 @@ const DIR = fileURLToPath(new URL("../../.self/", import.meta.url));
 const STORE = `${DIR}scout-sessions.${NETWORK}.json`;
 const PROMO = process.env.PROMO_CODE ?? "WELCOME3";
 
-type Session = { id: string; wallet: string; currency: string; status: "scan" | "ready" | "error"; agentId?: string; agentAddress?: string; scanUrl?: string; deepLink?: string; error?: string; createdAt: number };
+type Session = { id: string; wallet: string; currency: string; promo?: string; status: "scan" | "ready" | "error"; agentId?: string; agentAddress?: string; scanUrl?: string; deepLink?: string; error?: string; createdAt: number };
 const sessions = new Map<string, Session>(
   fs.existsSync(STORE) ? (JSON.parse(fs.readFileSync(STORE, "utf8")) as Session[]).map((s) => [s.id, s]) : [],
 );
@@ -39,7 +39,7 @@ async function ask(s: Session, question: string) {
   const live = process.env.AGENT_PAYS_VIA_ALTANA === "on" ? liveSession() : undefined;
   if (live) {
     const headers: Record<string, string> = {
-      "content-type": "application/json", "x-promo-code": PROMO, "x-reward-currency": s.currency, "x-promo-recipient": s.wallet,
+      "content-type": "application/json", "x-promo-code": s.promo ?? "", "x-reward-currency": s.currency, "x-promo-recipient": s.wallet,
       ...(await new SelfAgent({ privateKey: agentKey, network: NETWORK }).signRequest("POST", url, body)),
     };
     const res = await altanaClient.fetchWithX402({ session: live.session, url, init: { method: "POST", headers, body }, preferRail: process.env.CHAIN_ID === "42220" ? "permit2" : "eip3009" } as any);
@@ -50,7 +50,7 @@ async function ask(s: Session, question: string) {
   }
   const payerKey = (process.env.HOSTED_AGENT_PAYER_KEY || process.env.CUSTOMER_KEY) as Hex;
   if (!payerKey) throw new Error("trial wallet not configured");
-  return scoutClient({ scout: SCOUT, network: NETWORK as any, payerKey, agentKey, promo: PROMO, currency: s.currency, recipient: s.wallet }).ask(question);
+  return scoutClient({ scout: SCOUT, network: NETWORK as any, payerKey, agentKey, promo: s.promo || undefined, currency: s.currency, recipient: s.wallet }).ask(question);
 }
 
 export function mountScoutWeb(app: Express) {
@@ -61,16 +61,17 @@ export function mountScoutWeb(app: Express) {
 
   app.post("/api/scout/session", async (req, res) => {
     const { wallet, currency = "cNGN", reuse } = req.body ?? {};
+    const promo = String(req.body?.promo ?? "").trim().toUpperCase().slice(0, 32);
     if (!isAddress(wallet ?? "")) return res.status(400).json({ error: "Enter a valid wallet address (0x…) for your rewards." });
     const old = reuse ? sessions.get(String(reuse)) : undefined;
     if (old?.status === "ready") {
-      Object.assign(old, { wallet, currency });
+      Object.assign(old, { wallet, currency, promo });
       persist();
       return res.json(old);
     }
     try {
       const reg = await requestRegistration({ mode: "wallet-free", network: NETWORK });
-      const s: Session = { id: randomUUID(), wallet, currency, status: "scan", scanUrl: reg.scanUrl, deepLink: reg.deepLink, createdAt: Date.now() };
+      const s: Session = { id: randomUUID(), wallet, currency, promo, status: "scan", scanUrl: reg.scanUrl, deepLink: reg.deepLink, createdAt: Date.now() };
       sessions.set(s.id, s);
       res.json(s);
       (async () => {
@@ -92,7 +93,7 @@ export function mountScoutWeb(app: Express) {
   app.get("/api/scout/session/:id", async (req, res) => {
     const s = sessions.get(String(req.params.id));
     if (!s) return res.status(404).json({ error: "unknown session" });
-    const rewards = s.agentId ? await eligibility(PROMO, BigInt(s.agentId)).catch(() => undefined) : undefined;
+    const rewards = s.agentId ? await eligibility(s.promo ?? "", BigInt(s.agentId)).catch(() => undefined) : undefined;
     res.json({ ...s, rewards });
   });
 

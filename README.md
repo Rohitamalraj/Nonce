@@ -1,91 +1,97 @@
 # Nonce
 
-**Promo codes and cashback for the agent economy: one reward per real person, paid in local money.**
+**Welcome offers and loyalty cashback for businesses that sell to AI agents, counted per real person and paid in local money.**
 
-When agents shop for people, one person can run a hundred agents, so "first order ₦2,000 back" gets farmed until
-the budget is gone. Nonce is a drop-in layer for x402 sellers: when a shopping agent pays and applies a promo code,
-Nonce checks the **human** behind the agent (Self Agent ID), pays the first reward per human in **cNGN** via a
-**Textile FX** USD₮→cNGN conversion, from the merchant's **Altana** wallet under a capped, revocable session key,
-and records every refusal onchain.
+When your customers are agents, a free trial or a promo code gets farmed: one person spins up a hundred wallets and
+claims "first 3 free" a hundred times. Nonce is a drop-in layer for x402 sellers. On every paid request it finds the
+**human** behind the agent (Self Agent ID, read onchain), so all of a person's agents and wallets count as one customer:
 
-Built for **Agents Open for Business** (Celo). Spec: [docs/PRD.md](docs/PRD.md) · Testnet rehearsal: [docs/TESTNET.md](docs/TESTNET.md)
+- **Welcome offer:** a promo code (`WELCOME3`) refunds a real person's first 3 purchases, once.
+- **Loyalty:** every 7th purchase earns **$1 cashback in the customer's local stablecoin** (cNGN, wBRL, wARS, wMXN,
+  wCOP) via **Textile FX**.
+- Rewards come from the merchant's **Altana** wallet under a capped, revocable session key.
+- Every purchase, reward and refusal is recorded on Celo, tagged.
 
-> **Named user (pilot persona):** Riya runs *QuickChop*, a food delivery app in Lagos. Her `NEW2000` first-order
-> cashback used to be drained by one farmer across dozens of accounts. With Nonce each naira reaches a different
-> verified person, and they get money they can spend.
+Built for **Agents Open for Business** (Celo). Testnet rehearsals: [docs/TESTNET.md](docs/TESTNET.md)
 
-## How a purchase with a promo works
+## The pilot: Scout, a research agent that sells to agents
+
+**Scout** is a pay-per-query research agent: live web search, a short answer with sources, **0.05 USD₮ per query over
+x402**. People reach it from the web page or from **Claude / Cursor via MCP**, paying from their own wallet. Scout runs
+its customer rewards on Nonce with one middleware. Without Nonce, "first 3 queries free" is a faucet for anyone with
+a wallet generator; with Nonce, it's once per real person.
 
 ```
-Shopping agent ──(Self-signed request + x402 payment + x-promo-code)──▶ Merchant (QuickChop)
-                                                                          │ noncePromo() middleware
-                                                                          ▼
-                        SelfAgentVerifier: signature + human proof ──▶ Nonce promo API
-                                                                          │
-     NonceCampaign.claim(): reads the human nullifier from the Self registry ONCHAIN,
-     one claim per human (all of a person's agents share it) ── else ClaimRejected(reason)
-                                                                          │
-     Altana session (cap / allowlist / expiry) pulls the reward from the merchant's wallet
-                                                                          │
-     Textile FX RFQ: USD₮ → exactly ₦2,000 cNGN ──▶ sent to the customer's wallet, markPaid()
+Customer's agent (Claude/Cursor via MCP, or the web page)
+   │  POST /research  + Self Agent ID signature + x402 payment (USD₮) + x-promo-code: WELCOME3
+   ▼
+Scout (x402 seller)  ── noncePromo() middleware ──▶ Nonce
+                                                    │ verify Self signature, find the human onchain
+                                                    ▼
+                   NonceCampaign.purchase(): count this human's purchase (all their agents share it)
+                        ├─ code + < 3 welcome used  → Welcome: refund 0.05 USD₮ (Altana session key)
+                        ├─ 7th, 14th, … purchase    → Loyalty: $1 USD₮ → local stablecoin (Textile FX RFQ)
+                        └─ bot / unverified / used  → ClaimRejected(reason), served but no reward
 ```
-
-Every transaction carries the event's ERC-8021 attribution tag (`ATTRIBUTION_CODES`).
 
 ## Where each integration lives
 
 | Integration | What it does | Code |
 |---|---|---|
-| **Self Agent ID** | Verifies each agent request (raw body) and the human behind it; contract re-derives the human nullifier from the registry and limits claims per human | [`agent/src/redemption.ts`](agent/src/redemption.ts) (`verifyAgent`), [`agent/src/sdk/promo-middleware.ts`](agent/src/sdk/promo-middleware.ts), [`contracts/src/NonceCampaign.sol`](contracts/src/NonceCampaign.sol) (`check`, `claim`) |
-| **x402** (Celo facilitator) | QuickChop sells orders over x402; Nonce sells a paid `human-check`; the hosted agent pays from its Altana wallet | [`agent/src/shop.ts`](agent/src/shop.ts), [`agent/src/x402.ts`](agent/src/x402.ts), [`agent/src/agent-order.ts`](agent/src/agent-order.ts) |
-| **Textile FX** | Keyless RFQ, exact-output ₦2,000, approve + swap + forward, all tagged | [`agent/src/payout.ts`](agent/src/payout.ts) |
-| **Altana** | Merchant budget wallet; session key: transfer-only allowlist, spend cap = budget, expiry = campaign end, x402 approvals; one-tx revoke | [`agent/src/altana.ts`](agent/src/altana.ts) |
-| **ERC-8021 tags** | Hackathon tag on every operator, Textile and Altana tx | [`agent/src/campaign.ts`](agent/src/campaign.ts), [`agent/src/payout.ts`](agent/src/payout.ts) |
+| **Self Agent ID** | Verifies each request (raw body) and the human behind it; the contract re-derives the human nullifier from the registry and keys every count on it | [`agent/src/redemption.ts`](agent/src/redemption.ts), [`agent/src/sdk/promo-middleware.ts`](agent/src/sdk/promo-middleware.ts), [`contracts/src/NonceCampaign.sol`](contracts/src/NonceCampaign.sol) |
+| **x402** (Celo facilitator) | Scout sells queries over x402; the MCP client and web agent pay over x402; Nonce also sells a paid `human-check` | [`agent/src/research.ts`](agent/src/research.ts), [`agent/src/scout-client.ts`](agent/src/scout-client.ts), [`agent/src/x402.ts`](agent/src/x402.ts) |
+| **Textile FX** | Loyalty cashback: firm RFQ USD₮ → local stablecoin, approve + swap + forward, all tagged | [`agent/src/payout.ts`](agent/src/payout.ts) (`payInLocal`) |
+| **Altana** | Merchant reward budget; session key: USD₮ `transfer` only, cap = budget, 30-day expiry, x402 approvals; one-tx revoke | [`agent/src/altana.ts`](agent/src/altana.ts) |
+| **MCP** | Scout as a tool in Claude Desktop / Cursor, paying from the user's own wallet | [`agent/src/mcp.ts`](agent/src/mcp.ts) |
+| **ERC-8004 / ERC-8021** | Nonce's agent identity; hackathon tag on every operator tx | [`agent/erc8004.json`](agent/erc8004.json), [`agent/src/campaign.ts`](agent/src/campaign.ts) |
 
-## Repo layout
+## Use Scout from Claude (MCP)
 
-- `contracts/`: Foundry. `NonceCampaign.sol` + tests (`forge test`), `script/Deploy.s.sol`.
-- `agent/`: Node/TS. Nonce service (`npm start`, port 8787), demo merchant QuickChop (`npm run shop`, 8788),
-  CLI shopping agent (`npm run shopper`), Altana treasury CLI (`npm run altana create|grant|status|pull|revoke`).
-- `web/`: Next.js app: landing, QuickChop storefront (`/shop`), live onchain dashboard (`/dashboard`).
+You need a Celo wallet with a little USD₮ and a Self agent key (`npx @selfxyz/agent-sdk register`, scan once with the
+Self app).
 
-## Run it (Celo Sepolia rehearsal)
+```bash
+git clone https://github.com/Rohitamalraj/Nonce && cd Nonce/agent && npm i
+claude mcp add scout \
+  -e SCOUT_URL=<scout url> -e SCOUT_NETWORK=mainnet \
+  -e SCOUT_PAYER_KEY=0x<your wallet key> -e SCOUT_AGENT_KEY=0x<your Self agent key> \
+  -e SCOUT_PROMO=WELCOME3 -e SCOUT_CURRENCY=cNGN \
+  -- npx tsx "$PWD/src/mcp.ts"
+```
 
-Prereqs: Node 22+, Foundry, the Self app (mock passport on testnet), Sepolia CELO + Circle USDC.
+Then ask Claude anything that needs fresh facts; it calls `research`, pays 0.05 USD₮, and tells you what you earned.
+
+## Run it yourself
 
 ```bash
 cp .env.example .env                 # fill keys; ATTRIBUTION_CODES must hold the event tag first
-cd contracts && forge test           # 12 tests
-source ../.env && forge script script/Deploy.s.sol --rpc-url $RPC_URL --private-key $MERCHANT_KEY --broadcast
-# put the printed address in CAMPAIGN_ADDRESS
-
+cd contracts && forge test           # 12 tests: welcome per human, loyalty every 7th, farmers, budget, expiry…
 cd ../agent && npm i
-npm run altana create                # fresh admin key → Altana wallet (fund it: budget token + CELO)
-npm run altana grant                 # session key: cap, allowlist, expiry, x402 approvals → set ALTANA=on
-npm start                            # Nonce service :8787
-npm run shop                         # QuickChop :8788
-npm run shopper -- jollof NEW2000    # agent orders over x402 with the promo (AGENT_KEY = your Self agent)
-
-cd ../web && npm i && npm run dev    # http://localhost:3000
+npx tsx src/deploy.ts                # tagged deploy (DEPLOY_NETWORK=mainnet for mainnet); set CAMPAIGN_ADDRESS
+npm run altana create && npm run altana grant   # merchant budget wallet + session key
+npm start                            # Nonce :8787
+npm run research                     # Scout :8789
+npx tsx src/scout-e2e.ts 7           # a verified agent buys 7 queries with WELCOME3, then a bot buys one
+cd ../web && npm i && npm run dev    # http://localhost:3000/scout
 ```
 
-Mainnet: set `CHAIN_ID=42220`, `RPC_URL=https://forno.celo.org`, the mainnet Self registry, and `ALLOW_MAINNET=yes`
-(the service refuses to start on mainnet without it).
+Mainnet: `NONCE_NETWORK=mainnet` (uses the `MAINNET_*` values in `.env`) and `ALLOW_MAINNET=yes`.
 
-## Demo: the three onchain moments
+## Demo: what to watch onchain
 
-1. **Verified human orders** → x402 payment settles → `Claimed` → Altana pull → Textile swap → ₦2,000 cNGN arrives.
-2. **Same person, second agent** (or an unverified bot) → order succeeds, cashback refused → `ClaimRejected(AlreadyClaimed | NoHumanProof | BadSignature)`.
-3. **Merchant revokes** the Altana session in one tx → the agent's next payout is refused by the relay.
+1. **Queries 1–3 with `WELCOME3`:** x402 payment → `Purchased` + `Claimed(Welcome)` → Altana refund → `Paid`.
+2. **Same person, another agent:** counted toward loyalty, but `ClaimRejected(AlreadyClaimed)`: no 4th refund.
+3. **Query 7:** `Claimed(Loyalty)` → Altana pull → Textile swap → local stablecoin in the customer's wallet → `Paid`.
+4. **Unsigned bot:** gets its answer (it paid), `ClaimRejected(BadSignature)`, no reward.
+5. **Merchant revokes** the Altana session in one tx → no more payouts.
 
-## Mainnet deployment
+## Mainnet deployment (Celo)
 
 | Item | Value |
 |---|---|
-| NonceCampaign | [`0x7e86609cfa5d95faa7220e41303310eb0a1702db`](https://celoscan.io/address/0x7e86609cfa5d95faa7220e41303310eb0a1702db) (deploy tx [0xe789…e527](https://celoscan.io/tx/0xe789f6db59c0f5dd3095f92cd9ba334dabcd5196195f13e9bdc4194423b7e527), tagged). WELCOME3: first 3 queries refunded; every 7th: $1 in local currency |
+| NonceCampaign | [`0x7e86609cfa5d95faa7220e41303310eb0a1702db`](https://celoscan.io/address/0x7e86609cfa5d95faa7220e41303310eb0a1702db) (deploy tx [0xe789…e527](https://celoscan.io/tx/0xe789f6db59c0f5dd3095f92cd9ba334dabcd5196195f13e9bdc4194423b7e527), tagged) |
 | Agent wallet (operator) | `0x61cdaCdF6fBd45d41B4A8A80652bd5ce23b5506B` |
-| Self Agent ID (agentId) | _tbd_ |
 | ERC-8004 agent ID | **10217**, owned by the operator (register tx [0x9ba6…4561](https://celoscan.io/tx/0x9ba69cb934fb0cbbbae242db4ce35607ec49f212e08941f8fb681c9505f04561), tagged) |
 | Altana wallet | [`0x3D50bB3F1622567765246857339757D6D119D42b`](https://celoscan.io/address/0x3D50bB3F1622567765246857339757D6D119D42b), session key granted (tx [0xb4c6…d3d0](https://celoscan.io/tx/0xb4c6783607bb2af8202e497db7c7ff0d65b76b81df75e8600a5eb52850b7d3d0)): USD₮ transfer only, cap 6 USD₮, 30-day expiry |
-| x402 PayTo | _tbd_ |
-| Tx: claim / x402 / Textile FX / revoke | _tbd_ |
+| Scout x402 PayTo (merchant) | `0xa829C88Bb1bf4171378b85193a5C03e09536997C` |
+| Tx: query / welcome refund / loyalty FX / refusal / revoke | _filled as they happen_ |

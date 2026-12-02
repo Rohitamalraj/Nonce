@@ -48,15 +48,15 @@ export default function Home() {
           <div className="cards">
             <div className="card">
               <span className="badge">ID</span>
-              <div><h3 className="h3">Humans, not wallets</h3><p>Limits key on a zero-knowledge passport proof. Ten wallets or a hundred agents from one person still count as one.</p></div>
+              <div><h3 className="h3">Humans, not wallets</h3><p>Offers are counted on a zero-knowledge passport proof. Ten wallets or a hundred agents from one person share one welcome offer and one loyalty card.</p></div>
             </div>
             <div className="card">
               <Pix on="1100110000110011" />
-              <div><h3 className="h3">Paid in local money</h3><p>Rewards convert from USD₮ to naira on Textile FX and land as cNGN, not points nobody can spend.</p></div>
+              <div><h3 className="h3">Paid in local money</h3><p>Loyalty cashback converts from USD₮ on Textile FX and lands as naira, reais, pesos: cNGN, wBRL, wARS, wMXN or wCOP. Not points nobody can spend.</p></div>
             </div>
             <div className="card">
               <Pix on="0011001111001100" />
-              <div><h3 className="h3">Rejections you can audit</h3><p>Every farmer, duplicate and unverified claim is refused onchain, with the reason, for anyone to check.</p></div>
+              <div><h3 className="h3">Everything you can audit</h3><p>Every purchase, reward and refusal is recorded onchain per person, with the reason, for anyone to check.</p></div>
             </div>
             <div className="card">
               <Pix on="1111100110011111" />
@@ -72,10 +72,10 @@ export default function Home() {
           <span className="eyebrow">How it works</span>
           <div className="sec-head"><h2 className="h2">From checkout to cashback<br />in one flow</h2></div>
           <div className="steps">
-            <div className="step"><div className="n">1</div><h4>An agent shops</h4><p>Amara asks her agent to order dinner. It pays the shop over x402 and applies NEW2000.</p></div>
-            <div className="step"><div className="n">2</div><h4>Nonce checks the human</h4><p>Her agent carries a Self Agent ID. Nonce reads the human behind it from the registry onchain.</p></div>
-            <div className="step"><div className="n">3</div><h4>First time? Paid.</h4><p>₦2,000 converts on Textile FX and lands in her wallet as cNGN, from the merchant&apos;s capped budget.</p></div>
-            <div className="step"><div className="n">4</div><h4>Again? Refused.</h4><p>Her second agent, a new wallet, or a bot gets the order but no cashback, and the refusal is public.</p></div>
+            <div className="step"><div className="n">1</div><h4>An agent buys</h4><p>Amara&apos;s assistant asks Scout a research question, pays 0.05 USD₮ over x402 and applies WELCOME3.</p></div>
+            <div className="step"><div className="n">2</div><h4>Nonce finds the human</h4><p>Her agent carries a Self Agent ID. Nonce reads the person behind it from the registry, onchain.</p></div>
+            <div className="step"><div className="n">3</div><h4>Rewards, per person</h4><p>Her first 3 queries are refunded. Every 7th earns $1 in her local currency via Textile FX.</p></div>
+            <div className="step"><div className="n">4</div><h4>Farming refused</h4><p>A second agent or a new wallet shares her allowance. A bot pays full price and earns nothing.</p></div>
           </div>
         </div>
       </section>
@@ -96,15 +96,16 @@ export default function Home() {
         <div className="wrap split">
           <div>
             <span className="eyebrow" style={{ color: "#8a8a8a" }}>For merchants</span>
-            <h2 className="h2">Your acquisition budget, spent on <em>real</em> customers</h2>
-            <p className="lead">Riya runs a delivery app in Lagos. Her NEW2000 code used to vanish into one farmer&apos;s forty accounts. Now each naira reaches a new person.</p>
+            <h2 className="h2">Your growth budget, spent on <em>real</em> customers</h2>
+            <p className="lead">When your customers are agents, a free trial or a promo code gets farmed by one person running a hundred wallets. Nonce counts every offer per real person, and rewards the people who come back.</p>
             <ul className="checks">
-              <li>Drop-in middleware for any x402 seller</li>
+              <li>Drop-in middleware for any x402 seller or MCP tool</li>
+              <li>Welcome offers and loyalty cashback, counted per human</li>
               <li>Budget in your own Altana wallet: cap, allowlist, expiry</li>
               <li>Revoke Nonce&apos;s access in one transaction</li>
               <li>Every claim and rejection on Celo, tagged and auditable</li>
             </ul>
-            <Link href="/dashboard" className="btn" style={{ background: "var(--yellow)" }}>View Riya&apos;s dashboard</Link>
+            <Link href="/dashboard" className="btn" style={{ background: "var(--yellow)" }}>View Scout&apos;s dashboard</Link>
           </div>
           <pre className="code">{`// server.ts: add before your x402 paywall
 import { noncePromo } from "@nonce/promo";
@@ -117,10 +118,10 @@ app.use(noncePromo({
 
 app.use(paymentMiddleware(routes, x402));
 
-app.post("/order", (req, res) => {
-  // req.promo → { applied: true, agentId, ... }
-  //          or { applied: false, reason: "AlreadyClaimed" }
-  res.json(createOrder(req.body, req.promo));
+app.post("/research", async (req, res) => {
+  // req.promo.next → { kind: "Welcome" | "Loyalty" | "None",
+  //                    welcomeLeft, untilLoyalty }
+  res.json(await answer(req.body.question, req.promo));
 });`}</pre>
         </div>
       </section>
@@ -130,8 +131,8 @@ app.post("/order", (req, res) => {
         <div className="wrap">
           <div className="quote">
             <div className="qmark" />
-            <q>One farmer was redeeming our first-order code across dozens of accounts. With Nonce, every reward goes to a different real person, and they get naira they can actually use.</q>
-            <div className="muted" style={{ fontSize: 14 }}>Riya, delivery app founder, Lagos (pilot persona)</div>
+            <q>Free trials for agents get farmed by whoever spins up the most wallets. With Nonce, each real person gets the welcome offer once, and our regulars get cashback in money they actually use.</q>
+            <div className="muted" style={{ fontSize: 14 }}>Scout, pay-per-query research agent (our own pilot)</div>
           </div>
         </div>
       </section>

@@ -16,13 +16,13 @@ const AGENTS: Coin[] = [
 ];
 
 const TOASTS = [
-  { ok: true, who: "QuickChop", body: "Amara's agent ordered jollof. ₦2,000 cashback sent in cNGN.", tag: "₦2,000" },
-  { ok: false, who: "Rejected onchain", body: "A second agent from the same human tried NEW2000. No cashback.", tag: "×" },
-  { ok: true, who: "QuickChop", body: "Tunde's agent ordered suya. First order, verified human, paid.", tag: "₦2,000" },
-  { ok: false, who: "Rejected onchain", body: "Unsigned bot #48 tried the code. Not a verified human.", tag: "×" },
+  { ok: true, who: "Scout", body: "Amara's agent bought research with WELCOME3. Query refunded, 2 left.", tag: "↺" },
+  { ok: true, who: "Scout", body: "Tunde's 7th query. $1 cashback sent in wBRL to his wallet.", tag: "$1" },
+  { ok: false, who: "Refused onchain", body: "A second agent from the same person tried WELCOME3 again. No refund.", tag: "×" },
+  { ok: false, who: "Refused onchain", body: "Unsigned bot paid for a query. Served, but earns nothing.", tag: "×" },
 ];
 
-const PILL = "One person, one reward · Paid in naira on Celo · Try the QuickChop demo";
+const PILL = "Rewards for agent customers · One person, one allowance · Try Scout, the research agent";
 
 export default function Hero() {
   const stage = useRef<HTMLDivElement>(null);
@@ -68,7 +68,7 @@ export default function Hero() {
     <section className={`hero hero-${phase}`} ref={stage}>
       <div className="guides" aria-hidden><i /><i /><i /></div>
 
-      <Link href="/shop" className="launch">
+      <Link href="/scout" className="launch">
         <span className="launch-tag">Live demo</span>
         <span className="launch-track"><span>{PILL} · {PILL} · </span></span>
         <span aria-hidden>→</span>
@@ -77,9 +77,9 @@ export default function Hero() {
       <div className="wrap hero-grid">
         <div className="hero-copy">
           <h1 className="display">One code.<br />One <em>real</em> person.</h1>
-          <p className="lead">Promo codes and cashback for the agent economy. Every reward goes to a verified, unique human, paid in local money they can spend.</p>
+          <p className="lead">Welcome offers and loyalty cashback for businesses that sell to AI agents. Every reward is counted per real, verified person, and paid in local money they can spend.</p>
           <div className="actions">
-            <Link href="/shop" className="btn primary">Try the demo shop</Link>
+            <Link href="/scout" className="btn primary">Try Scout</Link>
             <Link href="/#merchants" className="link-arrow">For merchants →</Link>
           </div>
         </div>
@@ -111,7 +111,7 @@ export default function Hero() {
           </div>
 
           <div className="toast" key={toast}>
-            <span className={`toast-icon ${tst.ok ? "ok" : "no"}`}>{tst.ok ? "₦" : "×"}</span>
+            <span className={`toast-icon ${tst.ok ? "ok" : "no"}`}>{tst.tag}</span>
             <span className="toast-body"><b>{tst.who}</b><span>{tst.body}</span></span>
             <span className="toast-time">now</span>
           </div>

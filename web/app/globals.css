@@ -185,6 +185,7 @@ pre.code .c { color: #8a8a8a; }
 .tag { display: inline-block; font: 600 12px/1 var(--sans); padding: 6px 10px; border: 1px solid var(--ink); white-space: nowrap; }
 .tag.paid { background: var(--yellow); }
 .tag.claimed { background: var(--white); }
+.tag.purchased { background: var(--paper); }
 .tag.rejected { background: var(--ink); color: var(--white); }
 .table-wrap { overflow-x: auto; border: 1px solid var(--ink); background: var(--white); }
 .filters { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }

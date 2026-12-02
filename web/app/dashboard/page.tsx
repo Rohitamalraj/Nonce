@@ -4,7 +4,7 @@ import LiveStats from "../live-stats";
 
 type Item = {
   type: "claimed" | "rejected" | "paid" | string; tx: string; block: number; time: number | null;
-  agentId?: string; reason?: string; human?: string; recipient?: string; cngn?: string; orderRef?: string;
+  agentId?: string; reason?: string; human?: string; recipient?: string; amountOut?: string; orderRef?: string; kind?: string; nth?: number; reward?: string;
 };
 type Activity = { campaign: string; items: Item[] };
 
@@ -29,7 +29,7 @@ const short = (h?: string) => (h ? `${h.slice(0, 8)}…${h.slice(-4)}` : "");
 
 export default function Dashboard() {
   const [data, setData] = useState<Activity | null>(null);
-  const [filter, setFilter] = useState<"all" | "paid" | "rejected">("all");
+  const [filter, setFilter] = useState<"all" | "paid" | "rejected" | "purchased">("all");
   const [err, setErr] = useState("");
 
   useEffect(() => {
@@ -53,9 +53,9 @@ export default function Dashboard() {
     <main>
       <section style={{ paddingTop: 56, paddingBottom: 48 }}>
         <div className="wrap">
-          <span className="eyebrow">Merchant dashboard · QuickChop · campaign NEW2000</span>
+          <span className="eyebrow">Merchant dashboard · Scout · WELCOME3 + loyalty</span>
           <div className="sec-head" style={{ marginBottom: 32 }}>
-            <h1 className="display" style={{ fontSize: "clamp(36px,5vw,60px)" }}>Every naira, to a <em>real</em> person.</h1>
+            <h1 className="display" style={{ fontSize: "clamp(36px,5vw,60px)" }}>Every reward, to a <em>real</em> person.</h1>
             {data && (
               <a className="link-arrow" href={`${EXPLORER}/address/${data.campaign}`} target="_blank" rel="noreferrer">
                 Contract {short(data.campaign)} →
@@ -73,9 +73,9 @@ export default function Dashboard() {
             <span className="muted" style={{ fontSize: 14 }}>Updates every 5 seconds from Celo</span>
           </div>
           <div className="filters">
-            {(["all", "paid", "rejected"] as const).map((f) => (
+            {(["all", "purchased", "paid", "rejected"] as const).map((f) => (
               <button key={f} className={filter === f ? "on" : ""} onClick={() => setFilter(f)}>
-                {f === "all" ? "Everything" : f === "paid" ? "Claims & payouts" : "Rejections"}
+                {f === "all" ? "Everything" : f === "purchased" ? "Purchases" : f === "paid" ? "Rewards" : "Refusals"}
               </button>
             ))}
           </div>
@@ -90,12 +90,13 @@ export default function Dashboard() {
                 {data && items.length === 0 && <tr><td colSpan={5} className="muted">Nothing yet.</td></tr>}
                 {items.map((i) => (
                   <tr key={i.tx + i.type}>
-                    <td><span className={`tag ${i.type}`}>{i.type === "paid" ? "Paid" : i.type === "claimed" ? "Claimed" : i.type === "rejected" ? "Rejected" : i.type}</span></td>
+                    <td><span className={`tag ${i.type}`}>{i.type === "paid" ? "Paid" : i.type === "claimed" ? (i.kind ?? "Reward") : i.type === "rejected" ? "Refused" : i.type === "purchased" ? "Purchase" : i.type}</span></td>
                     <td className="mono">{i.agentId && i.agentId !== "0" ? `agent #${i.agentId}` : i.human ? `human ${i.human}…` : "unknown agent"}</td>
                     <td>
                       {i.type === "rejected" && (REASON[i.reason ?? ""] ?? i.reason)}
-                      {i.type === "claimed" && <>First claim{i.recipient ? <> · to <span className="mono">{short(i.recipient)}</span></> : null}</>}
-                      {i.type === "paid" && <>₦{(Number(i.cngn) / 1e6).toLocaleString()} cNGN</>}
+                      {i.type === "purchased" && <>Query #{i.nth} by this person</>}
+                      {i.type === "claimed" && <>{i.kind === "Welcome" ? "Welcome refund" : "7th-query cashback"} · {(Number(i.reward) / 1e6).toFixed(2)} USD₮{i.recipient ? <> · to <span className="mono">{short(i.recipient)}</span></> : null}</>}
+                      {i.type === "paid" && <>Payout sent{i.amountOut && i.amountOut !== "0" ? ` · ${i.amountOut} units` : ""}</>}
                     </td>
                     <td className="muted">{ago(i.time)}</td>
                     <td><a className="mono" style={{ textDecoration: "underline" }} href={`${EXPLORER}/tx/${i.tx}`} target="_blank" rel="noreferrer">{short(i.tx)}</a></td>
