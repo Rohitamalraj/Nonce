@@ -1,6 +1,17 @@
 import { config as loadEnv } from "dotenv";
 import { fileURLToPath } from "node:url";
 loadEnv({ path: fileURLToPath(new URL("../../.env", import.meta.url)) });
+// NONCE_NETWORK=mainnet: MAINNET_<NAME> values in .env override <NAME> (testnet values stay untouched).
+if (process.env.NONCE_NETWORK === "mainnet") {
+  // Never fall back to testnet keys/addresses on mainnet.
+  for (const k of ["OPERATOR_KEY", "OPERATOR", "MERCHANT_KEY", "MERCHANT", "CUSTOMER_KEY", "CUSTOMER", "AGENT_KEY",
+    "TREASURY_KEY", "HOSTED_AGENT_PAYER_KEY", "ALTANA_ADMIN_KEY", "ALTANA_SESSION_KEY", "CAMPAIGN_ADDRESS",
+    "PAYOUT_TOKEN", "USDT", "BUDGET_TOKEN", "SHOP_PAY_TO"]) delete process.env[k];
+  process.env.CHAIN_ID = "42220";
+  process.env.RPC_URL = process.env.MAINNET_RPC_URL ?? "https://forno.celo.org";
+  process.env.SELF_REGISTRY = "0xaC3DF9ABf80d0F5c020C06B04Cced27763355944";
+  for (const [k, v] of Object.entries(process.env)) if (k.startsWith("MAINNET_") && v) process.env[k.slice(8)] = v.trim();
+}
 import { defineChain, type Address, type Hex } from "viem";
 
 function need(name: string): string {

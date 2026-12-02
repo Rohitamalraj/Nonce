@@ -12,8 +12,8 @@ import {
 import { CHAIN_ID } from "./config.js";
 import { X402_ASSET } from "./x402.js";
 
-const STATE = fileURLToPath(new URL("../../.altana/state.json", import.meta.url));
 const MAINNET = CHAIN_ID === 42220;
+const STATE = fileURLToPath(new URL(`../../.altana/${MAINNET ? "state.mainnet.json" : "state.json"}`, import.meta.url));
 
 /** Budget token: USD₮ on mainnet; Circle USDC on Sepolia (no USD₮ there). */
 export const BUDGET_TOKEN = (process.env.BUDGET_TOKEN ||
@@ -47,7 +47,7 @@ function ensureKey(name: string): Hex {
   if (process.env[name]) return process.env[name] as Hex;
   const k = generatePrivateKey();
   fs.appendFileSync(fileURLToPath(new URL("../../.env", import.meta.url)), `
-${name}=${k}
+${MAINNET ? "MAINNET_" : ""}${name}=${k}
 `);
   process.env[name] = k;
   console.log(`Generated ${name}`, privateKeyToAccount(k).address, "(saved to .env)");
@@ -101,7 +101,7 @@ async function main(cmd = "status") {
     const budget = BigInt(process.env.BUDGET_USDT ?? "5200000");
     const days = Number(process.env.DURATION_SECONDS ?? 864000) / 86400;
     const expiry = Math.floor(Date.now() / 1000) + Number(process.env.DURATION_SECONDS ?? 864000);
-    const g = await client.grantSession({
+    const opts = {
       wallet: { address: st.wallet },
       signer: admin(),
       sessionSigner: sessionSigner(),
@@ -119,7 +119,13 @@ async function main(cmd = "status") {
       feeToken: NATIVE_TOKEN,
       // Lets the session pay x402 (ERC-1271 signatures): token→Permit2 approval + signature checkers, same intent.
       x402Tokens: [X402_TOKEN],
-    } as any);
+    } as any;
+    if (process.argv.includes("--quote")) {
+      const q: any = await client.quoteGrantSession(opts);
+      console.log("Grant quote:", JSON.stringify(q, (_k, v) => (typeof v === "bigint" ? v.toString() : v), 2));
+      return;
+    }
+    const g = await client.grantSession(opts);
     save({ ...st, session: serializeSession(g as any), grantTx: (g as any).transactionHash, expiry, revokeTx: undefined });
     console.log("Session granted:", (g as any).status, "tx", (g as any).transactionHash, "\nSet ALTANA=on in .env to route payouts through it.");
   } else if (cmd === "revoke") {
