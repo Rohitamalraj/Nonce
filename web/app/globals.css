@@ -351,9 +351,9 @@ pre.code .c { color: #8a8a8a; }
 .reward-block { border-top: 1px solid var(--line); padding: 14px 0; }
 .reward-block b { display: block; margin-bottom: 10px; }
 .reward-block small { color: var(--muted); }
-.dots, .stamps { display: flex; gap: 8px; margin-bottom: 8px; }
-.dots i { width: 18px; height: 18px; border: 1.5px solid var(--ink); border-radius: 50%; }
-.dots i.on { background: var(--yellow); }
+.wdots, .stamps { display: flex; gap: 8px; margin-bottom: 8px; }
+.wdots i { width: 18px; height: 18px; border: 1.5px solid var(--ink); border-radius: 50%; }
+.wdots i.on { background: var(--yellow); }
 .stamps i { width: 30px; height: 30px; border: 1.5px solid var(--ink); display: grid; place-items: center; font: 700 10px var(--sans); font-style: normal; }
 .stamps i.on { background: var(--ink); }
 .stamps i.gift { background: var(--yellow); border-style: dashed; }

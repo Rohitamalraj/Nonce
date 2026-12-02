@@ -183,7 +183,7 @@ export default function Scout() {
                 <span className="eyebrow">Your rewards · agent #{session.agentId}</span>
                 <div className="reward-block">
                   <b>Welcome refunds</b>
-                  <div className="dots">{[0, 1, 2].map((i) => <i key={i} className={i < (rw?.welcomeLeft ?? 3) ? "on" : ""} />)}</div>
+                  <div className="wdots">{[0, 1, 2].map((i) => <i key={i} className={i < (rw?.welcomeLeft ?? 3) ? "on" : ""} />)}</div>
                   <small>{rw?.welcomeLeft ?? 3} of 3 left</small>
                 </div>
                 <div className="reward-block">
