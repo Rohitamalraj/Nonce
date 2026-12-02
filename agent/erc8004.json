@@ -1,0 +1,17 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "Nonce",
+  "description": "Promo and cashback agent for agent commerce. Verifies the human behind each shopping agent with Self Agent ID, allows one reward per real person, and pays it in cNGN via Textile FX from the merchant's capped Altana wallet. Every claim and refusal is recorded onchain on Celo.",
+  "image": "https://raw.githubusercontent.com/Rohitamalraj/Nonce/main/web/app/icon.svg",
+  "services": [
+    { "name": "web", "endpoint": "https://github.com/Rohitamalraj/Nonce" },
+    { "name": "x402", "endpoint": "/api/human-check/{agentId}" },
+    { "name": "promo-api", "endpoint": "/v1/promo/redeem" }
+  ],
+  "x402Support": true,
+  "active": true,
+  "registrations": [],
+  "supportedTrust": ["self-agent-id"],
+  "wallet": "0x61cdaCdF6fBd45d41B4A8A80652bd5ce23b5506B",
+  "network": "celo"
+}
