@@ -1,5 +1,7 @@
 # Nonce
 
+> ***One offer per human, not per wallet.***
+
 **Welcome offers and loyalty cashback for businesses that sell to AI agents — counted per real person, paid in local money.**
 
 Built for **Agents Open for Business** (Celo, Nov–Dec 2026). Everything below runs on **Celo mainnet**; every
