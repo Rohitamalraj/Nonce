@@ -18,7 +18,7 @@ if (!payerKey) {
   process.exit(1);
 }
 const scout = scoutClient({
-  scout: env("SCOUT_URL") ?? "http://localhost:8789",
+  scout: env("SCOUT_URL") ?? "https://scout-xg8y.onrender.com",
   network: env("SCOUT_NETWORK") === "testnet" ? "testnet" : "mainnet",
   payerKey: payerKey as Hex,
   agentKey: env("SCOUT_AGENT_KEY"),

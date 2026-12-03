@@ -2,7 +2,7 @@
 // Scout as an MCP server: add it to Claude Code / Claude Desktop / Cursor and your assistant can buy live web
 // research per query, paying over x402 on Celo from your own wallet, signed by your Self Agent ID.
 //
-//   claude mcp add scout -e SCOUT_URL=… -e SCOUT_AGENT_KEY=0x… -e SCOUT_PROMO=WELCOME3 -- npx -y nonce-scout-mcp
+//   claude mcp add scout -e SCOUT_AGENT_KEY=0x… -e SCOUT_PROMO=WELCOME3 -- npx -y nonce-scout-mcp
 //   env: SCOUT_URL, SCOUT_NETWORK (mainnet|testnet), SCOUT_AGENT_KEY (Self agent key, also pays by default), SCOUT_PAYER_KEY (optional),
 //        SCOUT_PROMO (e.g. WELCOME3), SCOUT_CURRENCY (cNGN|wBRL|wARS|wMXN|wCOP), SCOUT_RECIPIENT
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -19,7 +19,7 @@ if (!payerKey) {
   process.exit(1);
 }
 const scout = scoutClient({
-  scout: env("SCOUT_URL") ?? "http://localhost:8789",
+  scout: env("SCOUT_URL") ?? "https://scout-xg8y.onrender.com",
   network: env("SCOUT_NETWORK") === "testnet" ? "testnet" : "mainnet",
   payerKey: payerKey as Hex,
   agentKey: env("SCOUT_AGENT_KEY"),

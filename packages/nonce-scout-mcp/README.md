@@ -17,14 +17,14 @@ MCP server for **Scout**, a research agent that sells live web research to AI ag
 2. Fund the agent's address with ~1 USDC on Celo (gasless). USD₮ also works (needs a one-time Permit2 approval).
 3. Add to Claude Code:
    ```bash
-   claude mcp add scout -e SCOUT_URL=<scout url> -e SCOUT_AGENT_KEY=$(cat .self/agent.key) -e SCOUT_PROMO=WELCOME3 -e SCOUT_CURRENCY=cNGN -- npx -y nonce-scout-mcp
+   claude mcp add scout -e SCOUT_AGENT_KEY=$(cat .self/agent.key) -e SCOUT_PROMO=WELCOME3 -e SCOUT_CURRENCY=cNGN -- npx -y nonce-scout-mcp
    ```
 
 ## Environment
 
 | Variable | Default | |
 |---|---|---|
-| `SCOUT_URL` | `http://localhost:8789` | Scout endpoint |
+| `SCOUT_URL` | `https://scout-xg8y.onrender.com` | Scout endpoint |
 | `SCOUT_AGENT_KEY` | — | your Self agent key (also pays, unless `SCOUT_PAYER_KEY` is set) |
 | `SCOUT_PAYER_KEY` | agent key | separate paying wallet |
 | `SCOUT_NETWORK` | `mainnet` | `mainnet` or `testnet` |

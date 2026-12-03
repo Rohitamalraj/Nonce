@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 
-const SCOUT_URL = process.env.NEXT_PUBLIC_SCOUT_URL ?? "http://localhost:8789";
+const SCOUT_URL = process.env.NEXT_PUBLIC_SCOUT_URL ?? "https://scout-xg8y.onrender.com";
 const CURRENCIES = ["cNGN", "wBRL", "wARS", "wMXN", "wCOP"];
 
 function Copy({ text }: { text: string }) {

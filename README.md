@@ -8,6 +8,8 @@ transaction our code sends carries the event's ERC-8021 attribution tag **`celo_
 | | |
 |---|---|
 | Repo | https://github.com/Rohitamalraj/Nonce |
+| Live | Nonce API https://nonce-0e32.onrender.com · Scout https://scout-xg8y.onrender.com (free hosting: first request after idle takes ~50 s) |
+| npm | [`nonce-scout-mcp`](https://www.npmjs.com/package/nonce-scout-mcp) (Scout MCP server) · [`nonce-promo`](https://www.npmjs.com/package/nonce-promo) (seller middleware) |
 | Pilot | **Scout**, a pay-per-query research agent that sells to other agents over x402 |
 | Agent wallet (operator) | `0x61cdaCdF6fBd45d41B4A8A80652bd5ce23b5506B` |
 | ERC-8004 agent ID | **10217** |
@@ -301,10 +303,9 @@ docs/TESTNET.md                Sepolia + BSC testnet hashes
    ```
 2. **Fund the agent's address** with ~1 USDC on Celo (gasless). For USD₮, also send ~0.05 CELO and approve Permit2
    once (USD₮ pays through Permit2).
-3. **Add Scout** (one line):
+3. **Add Scout** (one line, from the published npm package; no clone needed):
    ```bash
-   git clone https://github.com/Rohitamalraj/Nonce && cd Nonce/agent && npm i
-   claude mcp add scout --scope user -e SCOUT_URL=<scout url> -e SCOUT_NETWORK=mainnet -e SCOUT_AGENT_KEY=$(cat .self/agent.key) -e SCOUT_PROMO=WELCOME3 -e SCOUT_CURRENCY=cNGN -e SCOUT_RECIPIENT=<your wallet> -- npx tsx "$PWD/src/mcp.ts"
+   claude mcp add scout --scope user -e SCOUT_AGENT_KEY=$(cat .self/agent.key) -e SCOUT_PROMO=WELCOME3 -e SCOUT_CURRENCY=cNGN -e SCOUT_RECIPIENT=<your wallet> -- npx -y nonce-scout-mcp
    ```
 4. In a **new** session: *"Use the scout research tool: what's the latest on the naira exchange rate?"* — Claude pays
    0.05 and tells you what you earned.
@@ -396,8 +397,8 @@ forward, tagged) — Textile has no Celo testnet.
 
 ## 18. Known limitations and what's next
 
-- **Hosting:** the services currently run on the builder's machine; next is always-on hosting (web on Vercel,
-  Nonce + Scout on a server with a persistent volume for sessions).
+- **Hosting:** Nonce and Scout run on Render's free tier: they sleep when idle (first request ~50 s) and have no
+  persistent disk (the Altana session re-seeds from `ALTANA_STATE_B64`; hosted-demo sessions reset on restart).
 - **Users:** so far one real person (two agents) on mainnet; next is onboarding more agent owners via `/start`.
 - **Altana tag gap:** the session grant tx is untagged (SDK behaviour; to be reported to Altana).
 - **Hosted demo agent** on `/scout` pays from the merchant's Altana budget, so it's a demo, not traction; real use is
