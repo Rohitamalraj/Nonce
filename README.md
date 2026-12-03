@@ -229,7 +229,7 @@ Every transaction sent by our code ends with the ERC-8021 data suffix for `celo_
 | Textile approve / swap / forward | operator (our code) | ✅ |
 | Altana `execute` (refunds, loyalty funding) | Altana relayer, our `appCode` | ✅ |
 | Agent Permit2 approval | customer agent (our code) | ✅ |
-| Altana `grantSession` | Altana relayer | ❌ the SDK's grant path drops `appCode` (reported to Altana) |
+| Altana `grantSession` | Altana relayer | ❌ the SDK's grant path drops `appCode` (to be reported to Altana) |
 | x402 settlement | Celo x402 facilitator | ❌ submitted by the facilitator; counted via the registered PayTo `0xa829…997C` |
 
 ## 10. Smart contract
@@ -400,7 +400,7 @@ forward, tagged) — Textile has no Celo testnet.
 - **Hosting:** the services currently run on the builder's machine; next is always-on hosting (web on Vercel,
   Nonce + Scout on a server with a persistent volume for sessions).
 - **Users:** so far one real person (two agents) on mainnet; next is onboarding more agent owners via `/start`.
-- **Altana tag gap:** the session grant tx is untagged (SDK behaviour, reported).
+- **Altana tag gap:** the session grant tx is untagged (SDK behaviour; to be reported to Altana).
 - **Hosted demo agent** on `/scout` pays from the merchant's Altana budget, so it's a demo, not traction; real use is
   agents paying from their own wallets (MCP/HTTP).
 - **Next:** list Scout on buy (usebuy.ai, USDC is already accepted), publish `@nonce/promo` as a package, per-merchant
