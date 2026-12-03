@@ -1,4 +1,4 @@
-# Nonce — Cashback and loyalty for the agent economy, one verified human at a time.
+# Nonce — Farm-proof cashback and loyalty for the agent economy, one human at a time.
 
 **Welcome offers and loyalty cashback for businesses that sell to AI agents — counted per real person, paid in local money.**
 
