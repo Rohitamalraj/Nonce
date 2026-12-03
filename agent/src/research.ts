@@ -11,7 +11,7 @@ import { NETWORK } from "./config.js";
 import { X402_ASSET, X402_NETWORK } from "./x402.js";
 import { noncePromo, getRedemption } from "./sdk/promo-middleware.js";
 
-const PORT = Number(process.env.RESEARCH_PORT ?? 8789);
+const PORT = Number(process.env.RESEARCH_PORT ?? process.env.PORT ?? 8789); // hosts set PORT
 const NONCE = { nonceUrl: process.env.NONCE_URL ?? "http://localhost:8787", apiKey: process.env.RESEARCH_NONCE_KEY || process.env.SHOP_NONCE_KEY || "" };
 export const PRICE = process.env.RESEARCH_PRICE ?? "50000"; // 0.05 USD₮ per query (6 dp)
 const MODEL = process.env.RESEARCH_MODEL ?? "openai/gpt-oss-120b";

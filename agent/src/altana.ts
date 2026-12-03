@@ -9,11 +9,16 @@ import {
   CELO, CELO_SEPOLIA, NATIVE_TOKEN, createClient, signerFromPrivateKey,
   serializeSession, deserializeSession,
 } from "@altananetwork/sdk";
-import { CHAIN_ID } from "./config.js";
+import { CHAIN_ID, DATA_DIR } from "./config.js";
 import { X402_ASSET } from "./x402.js";
 
 const MAINNET = CHAIN_ID === 42220;
-const STATE = fileURLToPath(new URL(`../../.altana/${MAINNET ? "state.mainnet.json" : "state.json"}`, import.meta.url));
+const STATE = `${DATA_DIR}.altana/${MAINNET ? "state.mainnet.json" : "state.json"}`;
+// Hosted: seed the Altana state (wallet + serialized session) from ALTANA_STATE_B64 on first start.
+if (!fs.existsSync(STATE) && process.env.ALTANA_STATE_B64) {
+  fs.mkdirSync(`${DATA_DIR}.altana`, { recursive: true });
+  fs.writeFileSync(STATE, Buffer.from(process.env.ALTANA_STATE_B64, "base64").toString("utf8"));
+}
 
 /** Budget token: USD₮ on mainnet; Circle USDC on Sepolia (no USD₮ there). */
 export const BUDGET_TOKEN = (process.env.BUDGET_TOKEN ||
@@ -29,7 +34,7 @@ export const client = createClient({
 type State = { wallet: Address; session?: unknown; grantTx?: Hash; revokeTx?: Hash; expiry?: number };
 const load = (): State | undefined => (fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, "utf8")) : undefined);
 const save = (s: State) => {
-  fs.mkdirSync(new URL("../../.altana/", import.meta.url), { recursive: true });
+  fs.mkdirSync(`${DATA_DIR}.altana`, { recursive: true });
   fs.writeFileSync(STATE, JSON.stringify(s, null, 2));
 };
 
@@ -46,7 +51,7 @@ function admin() {
 function ensureKey(name: string): Hex {
   if (process.env[name]) return process.env[name] as Hex;
   const k = generatePrivateKey();
-  fs.appendFileSync(fileURLToPath(new URL("../../.env", import.meta.url)), `
+  fs.appendFileSync(`${DATA_DIR}.env`, `
 ${MAINNET ? "MAINNET_" : ""}${name}=${k}
 `);
   process.env[name] = k;

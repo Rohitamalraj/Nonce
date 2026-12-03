@@ -11,7 +11,7 @@ import { randomUUID } from "node:crypto";
 import type { Express } from "express";
 import { isAddress, type Hex } from "viem";
 import { requestRegistration, SelfAgent } from "@selfxyz/agent-sdk";
-import { NETWORK } from "./config.js";
+import { NETWORK, DATA_DIR } from "./config.js";
 import { client as altanaClient, liveSession } from "./altana.js";
 import { scoutClient } from "./scout-client.js";
 import { eligibility } from "./redemption.js";
@@ -22,7 +22,7 @@ const SELF_REGISTRY = (process.env.SELF_REGISTRY ?? "0xaC3DF9ABf80d0F5c020C06B04
 const REGISTRY_ABI = parseAbi(["function getAgentId(address agentKey) view returns (uint256)"]);
 
 const SCOUT = process.env.SCOUT_URL ?? "http://localhost:8789";
-const DIR = fileURLToPath(new URL("../../.self/", import.meta.url));
+const DIR = `${DATA_DIR}.self/`;
 const STORE = `${DIR}scout-sessions.${NETWORK}.json`;
 const PROMO = process.env.PROMO_CODE ?? "WELCOME3";
 

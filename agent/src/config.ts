@@ -20,6 +20,9 @@ function need(name: string): string {
   return v;
 }
 
+// Where runtime state lives (.altana/, .self/): the repo root locally, a persistent volume when hosted (DATA_DIR=/data).
+export const DATA_DIR = (process.env.DATA_DIR ?? fileURLToPath(new URL("../../", import.meta.url))).replace(/[\\/]?$/, "/");
+
 export const CHAIN_ID = Number(process.env.CHAIN_ID ?? 11142220);
 export const NETWORK = CHAIN_ID === 42220 ? "mainnet" : "testnet";
 export const RPC_URL = need("RPC_URL");
