@@ -98,7 +98,8 @@ Mainnet: `NONCE_NETWORK=mainnet` (uses the `MAINNET_*` values in `.env`) and `AL
 | Queries 2–7 via **MCP in Claude Code** (same human, agent pays from its own wallet) | Query 2 purchase [0x8746…1f2f](https://celoscan.io/tx/0x8746b926123a526f8dc2d80aba1625ec8eab5ae662cf2186fa39b26a37f81f2f) · refund markPaid [0x3f94…00a4](https://celoscan.io/tx/0x3f9447ead3fcde8ea0444096bfffc7ad299be985e0b247f004e54ad878e900a4) · queries 4–6 counted, no reward |
 | **7th query: loyalty cashback in cNGN (Textile FX)** | Swap 1 USD₮ → **₦1,441.13 cNGN** [0x0cd7…f2f6](https://celoscan.io/tx/0x0cd77d09008c5b20b6ba3f0d35aa713ba13c7106262189bcc0679dd8c58f2bf6) · forwarded to the customer [0x8a4d…b9ba](https://celoscan.io/tx/0x8a4defe3b6e068ee44fa772211aa2a3c45f5c85941ee34dfa67458b3f9eeb9ba) · markPaid [0x2be3…a422](https://celoscan.io/tx/0x2be3556a366d7e9a43248de49a5b3e18916d43d3a80b02d54c71b9597f36a422) |
 | **Farmer refused**: unsigned bot paid and applied WELCOME3 | Paid 0.05 [0x7f6a…dd28](https://celoscan.io/tx/0x7f6a0a7b0cf1f8f611cfb0f0c768606cd7657bc4f47aa337d409a0b0d78edd28), got its answer · `ClaimRejected(BadSignature)` [0x0f93…15f5](https://celoscan.io/tx/0x0f938ed29d7e0f5cff1a307828175bfce7ded0a70a63e61cd119b42b5e5515f5), no reward |
-| Same human, second agent / revoke | _filled as they happen_ |
+| **Same human, second agent** (new Self agent #249, same passport, WELCOME3) | `Purchased` #8 (count carried over from agent #244) + `ClaimRejected(AlreadyClaimed)` [0x2a89…9f23](https://celoscan.io/tx/0x2a8912b3b4c06838fae4177c6b909baa7e105aed4995aa0cd5ef25e091bd9f23), no second welcome offer |
+| Revoke | _at the end of the demo_ |
 
 Costs seen on mainnet: Altana's relay charges ~0.005 USD₮ per session-key transfer (from the merchant budget);
 operator gas is ~0.02–0.04 CELO per recorded purchase at ~200 gwei.
