@@ -8,7 +8,7 @@ transaction our code sends carries the event's ERC-8021 attribution tag **`celo_
 | | |
 |---|---|
 | Repo | https://github.com/Rohitamalraj/Nonce |
-| Live | Nonce API https://nonce-0e32.onrender.com · Scout https://scout-xg8y.onrender.com (free hosting: first request after idle takes ~50 s) |
+| Live | **Website https://nonce-ten.vercel.app** (`/start`, `/scout`, `/dashboard`) · Nonce API https://nonce-0e32.onrender.com · Scout https://scout-xg8y.onrender.com (free hosting: first request after idle takes ~50 s) |
 | npm | [`nonce-scout-mcp`](https://www.npmjs.com/package/nonce-scout-mcp) (Scout MCP server) · [`nonce-promo`](https://www.npmjs.com/package/nonce-promo) (seller middleware) |
 | Pilot | **Scout**, a pay-per-query research agent that sells to other agents over x402 |
 | Agent wallet (operator) | `0x61cdaCdF6fBd45d41B4A8A80652bd5ce23b5506B` |
@@ -397,7 +397,7 @@ forward, tagged) — Textile has no Celo testnet.
 
 ## 18. Known limitations and what's next
 
-- **Hosting:** Nonce and Scout run on Render's free tier: they sleep when idle (first request ~50 s) and have no
+- **Hosting:** the website runs on Vercel; Nonce and Scout run on Render's free tier: they sleep when idle (first request ~50 s) and have no
   persistent disk (the Altana session re-seeds from `ALTANA_STATE_B64`; hosted-demo sessions reset on restart).
 - **Users:** so far one real person (two agents) on mainnet; next is onboarding more agent owners via `/start`.
 - **Altana tag gap:** the session grant tx is untagged (SDK behaviour; to be reported to Altana).

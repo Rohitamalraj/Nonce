@@ -5,11 +5,12 @@ paid in local money, from a budget the merchant controls — and that farming fa
 
 ## Before you record
 
-- Services running on mainnet: Nonce (:8787), Scout (:8789), web (:3000).
+- Live: website https://nonce-ten.vercel.app · Nonce https://nonce-0e32.onrender.com · Scout https://scout-xg8y.onrender.com
+- **Wake the Render services 2 minutes before recording** (free tier sleeps): open `/health` on Nonce and `/info` on Scout.
 - Browser tabs, in order:
-  1. `localhost:3000` (landing)
-  2. `localhost:3000/start`
-  3. `localhost:3000/dashboard`
+  1. https://nonce-ten.vercel.app (landing)
+  2. https://nonce-ten.vercel.app/start
+  3. https://nonce-ten.vercel.app/dashboard
   4. Celoscan, cNGN payout swap: https://celoscan.io/tx/0x0cd77d09008c5b20b6ba3f0d35aa713ba13c7106262189bcc0679dd8c58f2bf6
   5. Celoscan, same-human refusal: https://celoscan.io/tx/0x2a8912b3b4c06838fae4177c6b909baa7e105aed4995aa0cd5ef25e091bd9f23
   6. Celoscan, contract: https://celoscan.io/address/0x7e86609cfa5d95faa7220e41303310eb0a1702db
