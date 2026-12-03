@@ -1,6 +1,6 @@
 {
   "name": "nonce-scout-mcp",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "MCP server for Scout: live web research your AI assistant pays for per query over x402 on Celo, with Self Agent ID rewards via Nonce.",
   "type": "module",
   "bin": { "nonce-scout-mcp": "dist/index.js" },
