@@ -30,13 +30,14 @@ npx -p @selfxyz/agent-sdk self-agent register open --session .self/session.json 
 npx -p @selfxyz/agent-sdk self-agent register wait --session .self/session.json
 npx -p @selfxyz/agent-sdk self-agent register export --session .self/session.json --unsafe --out-key .self/agent.key`;
 
-  const claude = `claude mcp add scout --scope user -e SCOUT_AGENT_KEY=$(cat .self/agent.key) -e SCOUT_PROMO=WELCOME3 -e SCOUT_CURRENCY=${currency} -- npx -y nonce-scout-mcp`;
+  const claude = `npm i -g nonce-scout-mcp
+claude mcp add scout --scope user -e SCOUT_AGENT_KEY=$(cat .self/agent.key) -e SCOUT_PROMO=WELCOME3 -e SCOUT_CURRENCY=${currency} -- nonce-scout-mcp`;
 
   const cursor = `{
   "mcpServers": {
     "scout": {
-      "command": "npx",
-      "args": ["-y", "nonce-scout-mcp"],
+      "command": "nonce-scout-mcp",
+      "args": [],
       "env": {
         "SCOUT_AGENT_KEY": "<contents of .self/agent.key>",
         "SCOUT_PROMO": "WELCOME3",

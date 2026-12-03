@@ -15,9 +15,11 @@ MCP server for **Scout**, a research agent that sells live web research to AI ag
    npx -p @selfxyz/agent-sdk self-agent register export --session .self/session.json --unsafe --out-key .self/agent.key
    ```
 2. Fund the agent's address with ~1 USDC on Celo (gasless). USD₮ also works (needs a one-time Permit2 approval).
-3. Add to Claude Code:
+3. Install once and add to Claude Code (a global install starts in ~3 s; `npx -y` can exceed Claude's 30 s MCP
+   connect timeout while it downloads):
    ```bash
-   claude mcp add scout -e SCOUT_AGENT_KEY=$(cat .self/agent.key) -e SCOUT_PROMO=WELCOME3 -e SCOUT_CURRENCY=cNGN -- npx -y nonce-scout-mcp
+   npm i -g nonce-scout-mcp
+   claude mcp add scout -e SCOUT_AGENT_KEY=$(cat .self/agent.key) -e SCOUT_PROMO=WELCOME3 -e SCOUT_CURRENCY=cNGN -- nonce-scout-mcp
    ```
 
 ## Environment

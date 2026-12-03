@@ -303,9 +303,11 @@ docs/TESTNET.md                Sepolia + BSC testnet hashes
    ```
 2. **Fund the agent's address** with ~1 USDC on Celo (gasless). For USD₮, also send ~0.05 CELO and approve Permit2
    once (USD₮ pays through Permit2).
-3. **Add Scout** (one line, from the published npm package; no clone needed):
+3. **Add Scout** from the published npm package (install once globally so it starts fast; `npx -y` can exceed
+   Claude's 30 s MCP connect timeout on first download):
    ```bash
-   claude mcp add scout --scope user -e SCOUT_AGENT_KEY=$(cat .self/agent.key) -e SCOUT_PROMO=WELCOME3 -e SCOUT_CURRENCY=cNGN -e SCOUT_RECIPIENT=<your wallet> -- npx -y nonce-scout-mcp
+   npm i -g nonce-scout-mcp
+   claude mcp add scout --scope user -e SCOUT_AGENT_KEY=$(cat .self/agent.key) -e SCOUT_PROMO=WELCOME3 -e SCOUT_CURRENCY=cNGN -e SCOUT_RECIPIENT=<your wallet> -- nonce-scout-mcp
    ```
 4. In a **new** session: *"Use the scout research tool: what's the latest on the naira exchange rate?"* — Claude pays
    0.05 and tells you what you earned.
