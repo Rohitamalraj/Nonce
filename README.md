@@ -7,6 +7,7 @@ transaction our code sends carries the event's ERC-8021 attribution tag **`celo_
 
 | | |
 |---|---|
+| **Demo video** | https://youtu.be/ZdJ6x73NI24 (pitch + live mainnet demo, 4 min) |
 | Repo | https://github.com/Rohitamalraj/Nonce |
 | Live | **Website https://nonce-ten.vercel.app** (`/start`, `/scout`, `/dashboard`) · Nonce API https://nonce-0e32.onrender.com · Scout https://scout-xg8y.onrender.com (free hosting: first request after idle takes ~50 s) |
 | npm | [`nonce-scout-mcp`](https://www.npmjs.com/package/nonce-scout-mcp) (Scout MCP server) · [`nonce-promo`](https://www.npmjs.com/package/nonce-promo) (seller middleware) |
