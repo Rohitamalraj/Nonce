@@ -112,6 +112,11 @@ export async function payInLocal(recipient: Address, usdt: bigint, currency = DE
     return { tx: fake(recipient), swapTx: fake("swap"), amountOut: 0n, currency: cur, treasuryTx };
   }
 
+  // Textile only quotes a taker that already holds the sell amount: pull the reward from the Altana budget
+  // first (only the shortfall, so a retry never pulls twice).
+  const held = await balanceOf(USDT, treasury.address);
+  const treasuryTx = altanaEnabled() && held < usdt ? await pullFromTreasury(treasury.address, usdt - held) : undefined;
+
   const q = await api("/rfq/request", {
     chainId: CHAIN_ID, sellToken: USDT, buyToken: to.address, sellAmount: usdt.toString(),
     taker: treasury.address, takerProof: await takerProof(),
@@ -124,10 +129,6 @@ export async function payInLocal(recipient: Address, usdt: bigint, currency = DE
     api(`/rfq/${q.rfqId}/cancel`, { claimToken: q.claimToken }).catch(() => {});
     throw new Error(`quote costs ${takerPays}, above the reward ${usdt}`);
   }
-
-  // Pull exactly what the swap costs from the Altana budget (only the shortfall, so a retry never pulls twice).
-  const held = await balanceOf(USDT, treasury.address);
-  const treasuryTx = altanaEnabled() && held < takerPays ? await pullFromTreasury(treasury.address, takerPays - held) : undefined;
 
   const allowance = (await publicClient.readContract({
     address: USDT, abi: erc20Abi, functionName: "allowance", args: [treasury.address, reactor],
@@ -142,7 +143,12 @@ export async function payInLocal(recipient: Address, usdt: bigint, currency = DE
   const before = await balanceOf(to.address, treasury.address);
   const swapTx = await sendTagged(transactions.swap);
   api(`/rfq/${q.rfqId}/submit`, { txHash: swapTx }).catch(() => {}); // reporting only
-  const amountOut = (await balanceOf(to.address, treasury.address)) - before;
+  // The RPC can lag a block behind the receipt: wait until the swap output shows up.
+  let amountOut = 0n;
+  for (let i = 0; i < 10 && amountOut <= 0n; i++) {
+    amountOut = (await balanceOf(to.address, treasury.address)) - before;
+    if (amountOut <= 0n) await new Promise((r) => setTimeout(r, 1500));
+  }
   if (amountOut <= 0n) throw new Error(`swap ${swapTx} delivered no ${cur}`);
 
   const tx = await sendTagged({ to: to.address, value: "0", data: encodeFunctionData({ abi: erc20Abi, functionName: "transfer", args: [recipient, amountOut] }) });

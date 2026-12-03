@@ -26,8 +26,8 @@ async function activity() {
   const start = await deployBlock();
   const latest = await publicClient.getBlockNumber();
   const logs: any[] = [];
-  for (let b = start; b <= latest; b += 50_000n) {
-    const to = b + 49_999n > latest ? latest : b + 49_999n;
+  for (let b = start; b <= latest; b += 5_000n) {
+    const to = b + 4_999n > latest ? latest : b + 4_999n;
     logs.push(...(await publicClient.getLogs({ address: config.campaign, events, fromBlock: b, toBlock: to })));
   }
   const blocks = new Map<bigint, number>();
