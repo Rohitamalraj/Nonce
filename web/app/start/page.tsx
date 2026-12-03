@@ -30,22 +30,14 @@ npx -p @selfxyz/agent-sdk self-agent register open --session .self/session.json 
 npx -p @selfxyz/agent-sdk self-agent register wait --session .self/session.json
 npx -p @selfxyz/agent-sdk self-agent register export --session .self/session.json --unsafe --out-key .self/agent.key`;
 
-  const install = `git clone https://github.com/Rohitamalraj/Nonce && cd Nonce/agent && npm i`;
-
-  const claude = `claude mcp add scout \\
-  -e SCOUT_URL=${SCOUT_URL} \\
-  -e SCOUT_AGENT_KEY=$(cat .self/agent.key) \\
-  -e SCOUT_PROMO=WELCOME3 \\
-  -e SCOUT_CURRENCY=${currency} \\
-  -- npx tsx "$PWD/src/mcp.ts"`;
+  const claude = `claude mcp add scout --scope user -e SCOUT_AGENT_KEY=$(cat .self/agent.key) -e SCOUT_PROMO=WELCOME3 -e SCOUT_CURRENCY=${currency} -- npx -y nonce-scout-mcp`;
 
   const cursor = `{
   "mcpServers": {
     "scout": {
       "command": "npx",
-      "args": ["tsx", "/path/to/Nonce/agent/src/mcp.ts"],
+      "args": ["-y", "nonce-scout-mcp"],
       "env": {
-        "SCOUT_URL": "${SCOUT_URL}",
         "SCOUT_AGENT_KEY": "<contents of .self/agent.key>",
         "SCOUT_PROMO": "WELCOME3",
         "SCOUT_CURRENCY": "${currency}"
@@ -55,7 +47,7 @@ npx -p @selfxyz/agent-sdk self-agent register export --session .self/session.jso
 }`;
 
   const http = `// Any agent: x402 payment + Self Agent ID signature on the same request.
-import { scoutClient } from "./src/scout-client";
+import { scoutClient } from "nonce-scout-mcp";   // npm i nonce-scout-mcp
 const scout = scoutClient({
   scout: "${SCOUT_URL}", network: "mainnet",
   payerKey: AGENT_KEY, agentKey: AGENT_KEY,   // the agent pays from its own address
@@ -103,7 +95,6 @@ const { answer, sources, promo } = await scout.ask("What is the naira to dollar 
                 <span>Cashback currency</span>
                 <select className="select" value={currency} onChange={(e) => setCurrency(e.target.value)}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
               </label>
-              <Block code={install} />
               <Block code={client === "claude" ? claude : client === "cursor" ? cursor : http} />
               <p className="muted" style={{ fontSize: 14 }}>Then just ask your assistant something that needs fresh facts. It calls Scout&apos;s <code>research</code> tool, pays, and tells you what you earned.</p>
             </li>
