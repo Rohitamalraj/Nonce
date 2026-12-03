@@ -282,7 +282,6 @@ agent/                         Node/TypeScript (tsx)
   src/bsc-fx.ts                real Textile swap rehearsal on BSC testnet
   src/scout-e2e.ts             7-query + bot end-to-end rehearsal
   erc8004.json                 ERC-8004 agent card
-  (legacy: shop.ts, shopper.ts, claim-flow.ts, shopping-agent.ts — the earlier food-delivery demo)
 web/                           Next.js 15
   app/page.tsx                 landing
   app/start/page.tsx           Get started for agent owners (Self CLI, funding, MCP config, rewards lookup)
@@ -337,7 +336,7 @@ cd ../web && npm i && npm run dev           # http://localhost:3000  (/start, /s
 
 Key `.env` values: `RPC_URL`, `CHAIN_ID`, `OPERATOR_KEY`, `MERCHANT_KEY`, `CAMPAIGN_ADDRESS`, `PROMO_CODE=WELCOME3`,
 `ATTRIBUTION_CODES`, `ALTANA=on`, `ALTANA_ADMIN_KEY`, `ALTANA_SESSION_KEY`, `X402_API_KEY`, `NONCE_MERCHANT_KEYS`,
-`SHOP_NONCE_KEY`, `GROQ_API_KEY`, and the `MAINNET_*` overrides. Mainnet mode clears every testnet key so nothing
+`RESEARCH_NONCE_KEY`, `GROQ_API_KEY`, and the `MAINNET_*` overrides — all listed in [`.env.example`](.env.example). Mainnet mode clears every testnet key so nothing
 falls back to testnet values.
 
 ## 14. APIs
