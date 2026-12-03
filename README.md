@@ -1,4 +1,4 @@
-# Nonce — One offer per human, not per wallet.
+# Nonce — Cashback and loyalty for the agent economy, one verified human at a time.
 
 **Welcome offers and loyalty cashback for businesses that sell to AI agents — counted per real person, paid in local money.**
 
